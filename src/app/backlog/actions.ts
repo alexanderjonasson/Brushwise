@@ -3,7 +3,7 @@
 import { del, put } from "@vercel/blob";
 import { refresh } from "next/cache";
 import { scanBox } from "@/lib/ai";
-import { LIMIT_REACHED, recordAiRequest, remainingAiToday } from "@/lib/ai-usage";
+import { LIMIT_REACHED, reserveAiRequest } from "@/lib/ai-usage";
 import { afterStartingOne, parseBacklogItem, type BacklogValues } from "@/lib/backlog";
 import { requireUser } from "@/lib/dal";
 import { checkPhoto, photoPathname } from "@/lib/photos";
@@ -34,10 +34,9 @@ export async function scanBoxPhoto(_prev: BoxScanState, formData: FormData): Pro
   const check = checkPhoto({ size: file.size, bytes: new Uint8Array(buffer) });
   if (!check.success) return { status: "error", error: check.error };
 
-  if ((await remainingAiToday(session.user.id)) === 0) {
+  if (!(await reserveAiRequest(session.user.id, "box-scan"))) {
     return { status: "error", error: LIMIT_REACHED };
   }
-  await recordAiRequest(session.user.id, "box-scan");
 
   // Stored under the user's id, so saving can check the photo is theirs
   const blob = await put(photoPathname(`backlog-${session.user.id}`, check.type), buffer, {

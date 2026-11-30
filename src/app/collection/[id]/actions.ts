@@ -4,7 +4,7 @@ import { del, put } from "@vercel/blob";
 import { refresh } from "next/cache";
 import { getPaintingFeedback } from "@/lib/ai";
 import { requireUser } from "@/lib/dal";
-import { LIMIT_REACHED, recordAiRequest, remainingAiToday } from "@/lib/ai-usage";
+import { LIMIT_REACHED, reserveAiRequest } from "@/lib/ai-usage";
 import { checkPhoto, photoPathname } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 
@@ -110,10 +110,9 @@ export async function requestFeedback(
   }
 
   // Daily limit, so a public demo can't run up the API bill
-  if ((await remainingAiToday(session.user.id)) === 0) {
+  if (!(await reserveAiRequest(session.user.id, "feedback"))) {
     return { status: "error", error: LIMIT_REACHED };
   }
-  await recordAiRequest(session.user.id, "feedback");
 
   const result = await getPaintingFeedback(photo.url);
   if (result.status === "error") {
