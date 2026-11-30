@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { scanPaints } from "@/lib/ai";
-import { LIMIT_REACHED, recordAiRequest, remainingAiToday } from "@/lib/ai-usage";
+import { LIMIT_REACHED, reserveAiRequest } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
 import { getPaint } from "@/lib/paints";
 import { checkPhoto } from "@/lib/photos";
@@ -69,10 +69,9 @@ export async function scanPaintPhoto(_prev: PaintScanState, formData: FormData):
   const check = checkPhoto({ size: file.size, bytes });
   if (!check.success) return { status: "error", error: check.error };
 
-  if ((await remainingAiToday(session.user.id)) === 0) {
+  if (!(await reserveAiRequest(session.user.id, "paint-scan"))) {
     return { status: "error", error: LIMIT_REACHED };
   }
-  await recordAiRequest(session.user.id, "paint-scan");
 
   // The photo goes straight to the AI and is never stored
   const result = await scanPaints({

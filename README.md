@@ -1,5 +1,7 @@
 # Brushwise
 
+[![CI](https://github.com/alexanderjonasson/Brushwise/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderjonasson/Brushwise/actions/workflows/ci.yml)
+
 An AI painting coach for miniature hobbyists. Photograph the miniatures you paint and get honest, practical feedback from AI, get painting recipes built from the paints you already own, and keep track of your collection and your pile of shame.
 
 I've painted miniatures for years and wanted feedback between painting sessions, so I built the tool I wanted myself. It's also where I practise building AI features the way real products need them: structured answers, cost limits, and a human in the loop.
@@ -49,7 +51,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 | File storage | Vercel Blob for photos |
 | Validation | Zod – for forms and for every AI answer |
 | Styling | Tailwind CSS, light and dark mode |
-| Testing | Vitest (60 unit tests) |
+| Testing | Vitest (63 unit tests), run in CI with GitHub Actions on every pull request |
 | Hosting | Vercel in Frankfurt, next to a Neon database |
 
 ## How it works
@@ -60,6 +62,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 - **The AI can't invent paints.** Recipes and paint scans may only answer with ids from our own paint list – the list of ids is part of the schema. Which paints the user owns, what's missing and the closest match from each brand are then worked out in plain, unit-tested code (`src/lib/paints.ts`).
 - **A human in the loop.** When AI reads paint labels or a box, it only suggests. Nothing is saved until the user has checked the result, and uncertain matches are marked and left unticked.
 - **Costs stay bounded.** Each user gets 10 AI requests per day, and the whole app has a daily cap on top. Every request is logged before the call, so slow or failed calls still count and deleting things doesn't give the allowance back (`src/lib/ai-usage.ts`).
+- **No race on the last request.** Checking "is there one left?" and then saving would let several requests sent at the same moment all see "1 left" – in a test, 5 requests at once with 1 left let 3 through. Instead each request is saved first and then counted in a fixed order, so exactly one gets the last place and the rest are removed again.
 - **Free to develop and test.** With `AI_MODE=mock` (the default) the app returns realistic example answers instead of calling the API, so development and tests never cost money. The interface marks example answers clearly.
 - **Failures are friendly.** Refusals, incomplete answers and API errors become clear messages instead of crashes, and server-side fallback retries a request that a safety classifier wrongly declines.
 

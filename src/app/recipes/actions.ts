@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { getRecipe } from "@/lib/ai";
-import { LIMIT_REACHED, recordAiRequest, remainingAiToday } from "@/lib/ai-usage";
+import { LIMIT_REACHED, reserveAiRequest } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { isBrand } from "@/lib/recipes";
@@ -47,10 +47,9 @@ export async function createRecipe(_prev: RecipeFormState, formData: FormData): 
       })
     : null;
 
-  if ((await remainingAiToday(session.user.id)) === 0) {
+  if (!(await reserveAiRequest(session.user.id, "recipe"))) {
     return { status: "error", error: LIMIT_REACHED, values };
   }
-  await recordAiRequest(session.user.id, "recipe");
 
   const owned = await prisma.userPaint.findMany({
     where: { userId: session.user.id },

@@ -13,3 +13,9 @@ export function startOfUtcDay(now: Date): Date {
 export function remainingRequests(usedToday: number, limit = DAILY_AI_LIMIT): number {
   return Math.max(0, limit - usedToday);
 }
+
+// `countIncludingThis` is how many requests were made today up to and including
+// the one being checked. The request is allowed if that is still within the limit.
+export function isWithinLimit(countIncludingThis: number, limit = DAILY_AI_LIMIT): boolean {
+  return countIncludingThis <= limit;
+}
