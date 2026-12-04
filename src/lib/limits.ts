@@ -1,6 +1,5 @@
-// The daily AI allowance, kept free from the database so it can be unit tested.
-// Each user can make this many AI calls per day (feedback, paint scans,
-// recipes and box scans together), so a public demo can't run up the API bill.
+// AI calls per user per day, all kinds together, so a public demo can't run
+// up the API bill.
 export const DAILY_AI_LIMIT = 10;
 
 export type AiKind = "feedback" | "paint-scan" | "recipe" | "box-scan";

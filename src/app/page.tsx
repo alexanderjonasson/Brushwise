@@ -56,8 +56,7 @@ const features = [
   },
 ];
 
-// Signed-in visitors go straight to their collection; everyone else gets sign-up.
-// Reads the session cookie, so it renders per request inside <Suspense>.
+// Reads the session cookie, so it renders per request inside <Suspense>
 async function HeroActions() {
   const session = await getSession();
 
@@ -85,7 +84,6 @@ async function HeroActions() {
 export default function Home() {
   return (
     <main className="w-full">
-      {/* Hero */}
       <section className="mx-auto grid w-full max-w-5xl items-center gap-12 px-4 py-16 sm:py-24 lg:grid-cols-2">
         <div>
           <p className="text-sm font-medium tracking-widest text-amber-600 uppercase dark:text-amber-400">
@@ -110,7 +108,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* A real example of what the feedback looks like */}
         <div className={`${card} relative`}>
           <span className="absolute -top-3 left-6 rounded-full bg-amber-500 px-3 py-0.5 text-xs font-semibold text-neutral-950">
             Example feedback
@@ -119,7 +116,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works */}
       <section className="border-y border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900/50">
         <div className="mx-auto w-full max-w-5xl px-4 py-16">
           <h2 className="text-2xl font-bold tracking-tight">How it works</h2>
@@ -137,7 +133,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features */}
       <section className="mx-auto w-full max-w-5xl px-4 py-16">
         <div className="grid gap-6 sm:grid-cols-3">
           {features.map((feature) => (

@@ -1,5 +1,3 @@
-// The shape of the AI box scan and the backlog rules, kept free from the API
-// client so they can be unit tested.
 import { z } from "zod";
 
 export const boxScanSchema = z.object({

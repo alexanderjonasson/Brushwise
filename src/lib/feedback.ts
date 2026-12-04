@@ -1,6 +1,5 @@
-// The shape of AI feedback, kept free from the API client so it can be unit tested.
-// The same Zod schema is sent to Claude as the required answer format
-// (structured outputs) and used to check stored feedback when it is read back.
+// The same schema is sent to Claude as the answer format (structured outputs)
+// and used again to check stored feedback when it is read back.
 import { z } from "zod";
 
 export const feedbackAreas = [

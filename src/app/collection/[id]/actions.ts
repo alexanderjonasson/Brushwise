@@ -19,7 +19,6 @@ export async function uploadPhoto(
   const miniatureId = String(formData.get("miniatureId") ?? "");
   const file = formData.get("photo");
 
-  // 1. The miniature must exist and belong to the signed-in user
   const miniature = await prisma.miniature.findFirst({
     where: { id: miniatureId, userId: session.user.id },
     select: { id: true },
@@ -32,7 +31,7 @@ export async function uploadPhoto(
     return { status: "error", error: "Choose a photo to upload" };
   }
 
-  // 2. Check the size and what the file really is, from its first bytes
+  // What the file really is, from its first bytes
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   const check = checkPhoto({ size: file.size, bytes });
@@ -40,15 +39,14 @@ export async function uploadPhoto(
     return { status: "error", error: check.error };
   }
 
-  // 3. Store the file in Vercel Blob. The content type is the one we detected,
-  //    not the one the browser claimed.
+  // The detected content type, not the one the browser claimed
   const blob = await put(photoPathname(miniature.id, check.type), buffer, {
     access: "public",
     addRandomSuffix: true,
     contentType: check.type,
   });
 
-  // 4. Save its address. If that fails, remove the file again so no orphan is left.
+  // If saving the row fails, remove the file so it isn't orphaned
   try {
     await prisma.photo.create({
       data: {
@@ -109,7 +107,6 @@ export async function requestFeedback(
     return { status: "error", error: "This photo already has feedback" };
   }
 
-  // Daily limit, so a public demo can't run up the API bill
   if (!(await reserveAiRequest(session.user.id, "feedback"))) {
     return { status: "error", error: LIMIT_REACHED };
   }

@@ -83,9 +83,7 @@ async function askClaude<Schema extends z.ZodType>(options: {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Feedback on a painted miniature
-// ---------------------------------------------------------------------------
 
 const feedbackPrompt = `You are an experienced, encouraging miniature painting coach.
 You look at a photo of a painted miniature and give honest, practical feedback that helps the painter improve.
@@ -107,9 +105,7 @@ export async function getPaintingFeedback(imageUrl: string): Promise<AiResult<Pa
   });
 }
 
-// ---------------------------------------------------------------------------
-// Paint list – shared by the paint scan and the recipes
-// ---------------------------------------------------------------------------
+// The paint list, shared by the paint scan and the recipes
 
 // One line per paint, e.g. "citadel-nuln-oil: Nuln Oil (Citadel, shade)".
 // Sorted the same way every time, which keeps the prompt cacheable.
@@ -117,9 +113,7 @@ const paintList = paints
   .map((paint) => `${paint.id}: ${paint.name} (${paint.brand}, ${paint.type})`)
   .join("\n");
 
-// ---------------------------------------------------------------------------
 // Recognising paints on a photo of the user's shelf
-// ---------------------------------------------------------------------------
 
 const paintScanPrompt = `You identify hobby paint pots and bottles in a photo by reading their labels.
 Answer only with paint ids from this list. Use "high" confidence when you can read the label clearly, "low" when you are guessing from the colour and pot shape.
@@ -139,9 +133,7 @@ export async function scanPaints(image: { base64: string; mediaType: PhotoType }
   });
 }
 
-// ---------------------------------------------------------------------------
 // Painting recipes
-// ---------------------------------------------------------------------------
 
 const recipePrompt = `You are an expert miniature painter who writes clear, practical painting recipes.
 You plan a scheme for the miniature the painter names, step by step in painting order.
@@ -176,9 +168,7 @@ export async function getRecipe(request: RecipeRequest): Promise<AiResult<Painti
   return askClaude({ schema: recipeSchema, system: recipePrompt, prompt });
 }
 
-// ---------------------------------------------------------------------------
-// Reading a miniatures box for the pile of shame
-// ---------------------------------------------------------------------------
+// Reading a box for the pile of shame
 
 const boxScanPrompt = `You read photos of miniature wargaming boxes and kits (Warhammer, Middle-earth, Star Wars, board games and similar).
 Read the box name and faction from the printed text. Most boxes print how many miniatures they contain; use that number when you can read it.

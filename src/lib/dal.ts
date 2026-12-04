@@ -1,5 +1,4 @@
-// Data Access Layer: every check of who is signed in goes through here,
-// so the rules live in one place and always run on the server.
+// Every check of who is signed in goes through here, on the server.
 import "server-only";
 
 import { cache } from "react";
@@ -13,7 +12,6 @@ export const getSession = cache(async () => {
   return auth.api.getSession({ headers: await headers() });
 });
 
-// Use at the top of every page or Server Action that needs a signed-in user.
 export async function requireUser() {
   const session = await getSession();
 
@@ -24,8 +22,6 @@ export async function requireUser() {
   return session;
 }
 
-// Use on the sign-in and sign-up pages: there is no reason to show them
-// to someone who is already signed in.
 export async function redirectIfSignedIn() {
   const session = await getSession();
 

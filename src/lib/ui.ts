@@ -1,5 +1,4 @@
-// Shared Tailwind classes, so buttons, inputs and cards look the same everywhere.
-// Every interactive element has a visible focus ring for keyboard users.
+// Shared Tailwind classes
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-neutral-950";
