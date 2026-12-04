@@ -4,7 +4,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
 import { z } from "zod";
+import { randomBytes, randomUUID } from "node:crypto";
 import { auth } from "@/lib/auth";
+import { demoData, demoEmail } from "@/lib/demo";
+import { prisma } from "@/lib/prisma";
 
 // The typed values are sent back on error, so the form can show them again
 // (React empties a form after its action has run). The password never is.
@@ -78,6 +81,47 @@ export async function signIn(
     }
     throw error;
   }
+
+  redirect("/collection");
+}
+
+// Creates a fresh demo account with some example data and signs the visitor
+// in. The password is random and never shown: the account only lives as long
+// as the session cookie, and is deleted after a day anyway.
+export async function startDemo(): Promise<AuthFormState> {
+  const { user } = await auth.api.signUpEmail({
+    body: {
+      name: "Demo painter",
+      email: demoEmail(randomUUID()),
+      password: randomBytes(24).toString("base64url"),
+    },
+    headers: await headers(),
+  });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.userPaint.createMany({
+      data: demoData.paintIds.map((paintId) => ({ paintId, userId: user.id })),
+    });
+    await tx.backlogItem.createMany({
+      data: demoData.backlog.map((item) => ({ ...item, userId: user.id })),
+    });
+    for (const { hasRecipe, ...miniature } of demoData.miniatures) {
+      const created = await tx.miniature.create({ data: { ...miniature, userId: user.id } });
+      if (!hasRecipe) continue;
+
+      const { steps, mixes, ...recipe } = demoData.recipe;
+      await tx.recipe.create({
+        data: {
+          ...recipe,
+          steps: [...steps],
+          mixes: [...mixes],
+          model: "example",
+          userId: user.id,
+          miniatureId: created.id,
+        },
+      });
+    }
+  });
 
   redirect("/collection");
 }

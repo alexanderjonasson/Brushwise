@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth-actions";
 import { getSession } from "@/lib/dal";
+import { isDemoEmail } from "@/lib/demo";
 import { buttonPrimary, buttonSecondary, link, mutedText } from "@/lib/ui";
 
 const appLinks = [
@@ -13,8 +14,20 @@ const appLinks = [
 export async function Header() {
   const session = await getSession();
 
+  const isDemo = session ? isDemoEmail(session.user.email) : false;
+
   return (
-    <header className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+    <>
+      {isDemo && (
+        <p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+          This is a demo account with example data, deleted after 24 hours.{" "}
+          <Link href="/sign-up" className="font-semibold underline underline-offset-4">
+            Create your own account
+          </Link>{" "}
+          to keep your work.
+        </p>
+      )}
+      <header className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
         <Link
           href="/"
@@ -54,5 +67,6 @@ export async function Header() {
         }
       </div>
     </header>
+    </>
   );
 }

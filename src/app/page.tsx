@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { DemoButton } from "@/components/DemoButton";
 import { FeedbackView } from "@/components/FeedbackView";
 import { getSession } from "@/lib/dal";
 import { mockFeedback } from "@/lib/feedback";
@@ -73,6 +74,7 @@ async function HeroActions() {
       <Link href="/sign-up" className={buttonPrimary}>
         Create a free account
       </Link>
+      <DemoButton />
       <Link href="/sign-in" className={buttonSecondary}>
         Sign in
       </Link>
