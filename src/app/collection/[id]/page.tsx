@@ -5,13 +5,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FeedbackView } from "@/components/FeedbackView";
 import { RequestFeedbackButton } from "@/components/RequestFeedbackButton";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusSelect } from "@/components/StatusSelect";
 import { UploadPhotoForm } from "@/components/UploadPhotoForm";
 import { requireUser } from "@/lib/dal";
 import { remainingAiToday } from "@/lib/ai-usage";
 import { DAILY_AI_LIMIT } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
 import { button, buttonSecondary, card, link, mutedText } from "@/lib/ui";
+import { deleteMiniature } from "../actions";
 import { deletePhoto } from "./actions";
 
 export const metadata: Metadata = { title: "Miniature" };
@@ -53,11 +54,21 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight">{miniature.name}</h1>
-        <StatusBadge status={miniature.status} />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{miniature.name}</h1>
+          {miniature.faction && <p className={`mt-1 ${mutedText}`}>{miniature.faction}</p>}
+        </div>
+        <div className="flex items-center gap-2">
+          <StatusSelect id={miniature.id} name={miniature.name} status={miniature.status} />
+          <form action={deleteMiniature}>
+            <input type="hidden" name="id" value={miniature.id} />
+            <button type="submit" aria-label={`Delete ${miniature.name}`} className={button("danger", "md")}>
+              Delete
+            </button>
+          </form>
+        </div>
       </div>
-      {miniature.faction && <p className={`mt-1 ${mutedText}`}>{miniature.faction}</p>}
       {miniature.notes && <p className="mt-4 whitespace-pre-line">{miniature.notes}</p>}
 
       <Link

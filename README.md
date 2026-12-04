@@ -8,11 +8,11 @@ I've painted miniatures for years and wanted feedback between painting sessions,
 
 **[Live demo](https://brushwise.vercel.app)**: press *Try it without an account* to get your own demo account with example data.
 
-![AI feedback on a painted Be'lakor miniature: 8 out of 10, with a summary and a score and tip for blending](docs/feedback.png)
+![The start page: a painted Be'lakor miniature with its score of 8 out of 10 next to the headline](docs/home.png)
 
 <p>
-  <img src="docs/recipe.png" alt="A painting recipe for Abaddon the Despoiler, with missing paints and mixes from the user's own paints" width="49%" />
-  <img src="docs/paints.png" alt="My paints: searching the paint list, with owned paints grouped by brand" width="49%" />
+  <img src="docs/collection.png" alt="My collection: a photo gallery of miniatures with their paint status, and a form to add one" width="49%" />
+  <img src="docs/recipe.png" alt="A painting recipe for Abaddon the Despoiler, with missing paints and a mix from the user's own paints" width="49%" />
 </p>
 
 ## What it does

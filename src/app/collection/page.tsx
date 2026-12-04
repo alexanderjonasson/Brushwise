@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AddMiniatureForm } from "@/components/AddMiniatureForm";
 import { StatusBadge } from "@/components/StatusBadge";
-import { StatusSelect } from "@/components/StatusSelect";
 import { requireUser } from "@/lib/dal";
 import { countByStatus, paintStatuses } from "@/lib/miniatures";
 import { prisma } from "@/lib/prisma";
-import { button, card, link, mutedText } from "@/lib/ui";
-import { deleteMiniature } from "./actions";
+import { focusRing, mutedText } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "My collection" };
 
@@ -23,7 +22,12 @@ async function CollectionContent() {
       name: true,
       faction: true,
       status: true,
-      notes: true,
+      // The newest photo is the miniature's picture in the gallery
+      photos: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { url: true },
+      },
       _count: { select: { photos: true } },
     },
   });
@@ -33,11 +37,22 @@ async function CollectionContent() {
   return (
     <>
       {miniatures.length > 0 && (
-        <section aria-label="Progress" className="mt-6">
+        <section aria-label="Progress" className="mt-6 max-w-xl">
           {/* Done first, then in progress, so the bar fills up from the left */}
-          <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-line">
-            <span className="bg-success" style={{ width: `${(counts.DONE / miniatures.length) * 100}%` }} />
-            <span className="bg-accent" style={{ width: `${(counts.IN_PROGRESS / miniatures.length) * 100}%` }} />
+          <div
+            aria-hidden="true"
+            className="flex h-2 overflow-hidden rounded-full bg-line"
+          >
+            <span
+              className="bg-success"
+              style={{ width: `${(counts.DONE / miniatures.length) * 100}%` }}
+            />
+            <span
+              className="bg-accent"
+              style={{
+                width: `${(counts.IN_PROGRESS / miniatures.length) * 100}%`,
+              }}
+            />
           </div>
           <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
             {paintStatuses.map((status) => (
@@ -52,78 +67,92 @@ async function CollectionContent() {
         </section>
       )}
 
-      <div className="mt-8">
-        <AddMiniatureForm />
-      </div>
-
-      <h2 className="mt-10 text-xl font-semibold">
-        Miniatures <span className={`font-normal ${mutedText}`}>({miniatures.length})</span>
-      </h2>
-
-      {miniatures.length === 0 ?
-        <div className={`${card} mt-4 text-center`}>
-          <p className="font-medium">No miniatures yet</p>
-          <p className={`mt-1 text-sm ${mutedText}`}>
-            Add your first one above. The ones still on the sprue count too.
-          </p>
-        </div>
-      : <ul className="mt-4 space-y-3">
-          {miniatures.map((miniature) => (
-            <li key={miniature.id} className={`${card} p-4`}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">
-                      <Link href={`/collection/${miniature.id}`} className={link}>
+      <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_20rem]">
+        <section aria-labelledby="miniatures-heading">
+          <h2 id="miniatures-heading" className="sr-only">
+            Miniatures
+          </h2>
+          {miniatures.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-line-strong px-6 py-12 text-center">
+              <p className="font-medium">No miniatures yet</p>
+              <p className={`mt-1 text-sm ${mutedText}`}>
+                Add your first one. The ones still on the sprue count too.
+              </p>
+            </div>
+          ) : (
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
+              {miniatures.map((miniature) => {
+                const photo = miniature.photos[0];
+                return (
+                  <li key={miniature.id} className="group relative">
+                    <div
+                      className={`relative aspect-[4/5] overflow-hidden rounded-md ${photo ? "bg-surface" : "border border-dashed border-line-strong"}`}
+                    >
+                      {photo ? (
+                        <Image
+                          src={photo.url}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div
+                          className={`flex h-full items-center justify-center p-4 text-center text-sm ${mutedText}`}
+                        >
+                          No photo yet
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="mt-3 leading-snug font-semibold">
+                      {/* The link covers the whole tile, so the photo is clickable too */}
+                      <Link
+                        href={`/collection/${miniature.id}`}
+                        className={`rounded-sm after:absolute after:inset-0 after:rounded-md group-hover:underline ${focusRing}`}
+                      >
                         {miniature.name}
                       </Link>
                     </h3>
-                    <StatusBadge status={miniature.status} />
-                  </div>
-                  <p className={`text-sm ${mutedText}`}>
-                    {[
-                      miniature.faction,
-                      `${miniature._count.photos} ${miniature._count.photos === 1 ? "photo" : "photos"}`,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </p>
-                  {miniature.notes && (
-                    <p className="mt-2 text-sm whitespace-pre-line">{miniature.notes}</p>
-                  )}
-                </div>
+                    {miniature.faction && (
+                      <p className={`text-sm ${mutedText}`}>
+                        {miniature.faction}
+                      </p>
+                    )}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3">
+                      <StatusBadge status={miniature.status} />
+                      {miniature._count.photos > 1 && (
+                        <span className={`text-sm ${mutedText}`}>
+                          {miniature._count.photos} photos
+                        </span>
+                      )}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-                <div className="flex items-center gap-2">
-                  <StatusSelect
-                    id={miniature.id}
-                    name={miniature.name}
-                    status={miniature.status}
-                  />
-                  <form action={deleteMiniature}>
-                    <input type="hidden" name="id" value={miniature.id} />
-                    <button
-                      type="submit"
-                      aria-label={`Delete ${miniature.name}`}
-                      className={button("danger", "sm")}>
-                      Delete
-                    </button>
-                  </form>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      }
+        <AddMiniatureForm />
+      </div>
     </>
   );
 }
 
 export default function CollectionPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-extrabold tracking-tight">My collection</h1>
-      <p className={`mt-2 ${mutedText}`}>Everything on your painting desk, from unpainted to done.</p>
-      <Suspense fallback={<p className={`mt-6 ${mutedText}`}>Loading your collection...</p>}>
+    <main className="mx-auto w-full max-w-5xl px-4 py-12">
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+        My collection
+      </h1>
+      <p className={`mt-2 ${mutedText}`}>
+        Everything on your painting desk, from unpainted to done.
+      </p>
+      <Suspense
+        fallback={
+          <p className={`mt-6 ${mutedText}`}>Loading your collection...</p>
+        }
+      >
         <CollectionContent />
       </Suspense>
     </main>

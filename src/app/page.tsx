@@ -1,19 +1,20 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DemoButton } from "@/components/DemoButton";
 import { FeedbackView } from "@/components/FeedbackView";
 import { PaintSwatch } from "@/components/PaintSwatch";
 import { getSession } from "@/lib/dal";
-import { mockFeedback } from "@/lib/feedback";
+import { exampleFeedback } from "@/lib/example-feedback";
 import { getPaint } from "@/lib/paints";
+import belakor from "@/assets/belakor.jpg";
 import { button, card, link, mutedText } from "@/lib/ui";
 
-// The first areas of the example answer are enough to show what feedback looks like
-const exampleFeedback = {
-  ...mockFeedback,
-  areas: mockFeedback.areas.slice(0, 2),
-  nextSteps: mockFeedback.nextSteps.slice(0, 2),
-  model: "example",
+// The first areas of the real answer are enough to show what feedback looks like
+const feedbackPreview = {
+  ...exampleFeedback,
+  areas: exampleFeedback.areas.slice(0, 3),
+  nextSteps: exampleFeedback.nextSteps.slice(0, 2),
 };
 
 // A classic blue armour scheme, with real paints from the catalogue
@@ -74,7 +75,7 @@ async function HeroActions() {
 export default function Home() {
   return (
     <main className="w-full">
-      <section className="mx-auto grid w-full max-w-5xl items-start gap-12 px-4 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1fr_26rem]">
+      <section className="mx-auto grid w-full max-w-5xl items-start gap-12 px-4 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1fr_30rem]">
         <div className="lg:pt-6">
           <h1 className="text-4xl leading-[1.05] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl">
             Paint better miniatures, one photo at a time
@@ -92,12 +93,44 @@ export default function Home() {
           <p className={`mt-3 text-sm ${mutedText}`}>The demo opens with example miniatures, paints and a recipe.</p>
         </div>
 
-        <figure className={card}>
-          <FeedbackView feedback={exampleFeedback} />
-          <figcaption className={`mt-4 border-t border-line pt-3 text-sm ${mutedText}`}>
-            An example of the feedback you get on a photo of a painted miniature.
+        <figure>
+          <div className="relative overflow-hidden rounded-lg">
+            <Image
+              src={belakor}
+              alt="A painted Be'lakor miniature with blue-grey skin, red and purple wings and a blue flame sword, on a lava base"
+              priority
+              sizes="(min-width: 1024px) 30rem, 100vw"
+              className="aspect-[5/4] w-full object-cover"
+            />
+            <p className="absolute bottom-3 left-3 rounded-md bg-bg/85 px-3 py-2 leading-none backdrop-blur">
+              <span className="text-2xl font-bold text-success tabular-nums">{exampleFeedback.overallScore}</span>
+              <span className={`text-sm ${mutedText}`}> / 10 from the AI coach</span>
+            </p>
+          </div>
+          <figcaption className={`mt-3 text-sm ${mutedText}`}>
+            A painted Be&apos;lakor, scored by Brushwise.{" "}
+            <a href="#feedback-heading" className={link}>
+              Read the feedback
+            </a>
           </figcaption>
         </figure>
+      </section>
+
+      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-5xl scroll-mt-8 px-4 pb-16">
+        <div className="grid items-start gap-10 md:grid-cols-[1fr_1.6fr]">
+          <div className="md:sticky md:top-8">
+            <h2 id="feedback-heading" className="text-2xl font-extrabold tracking-tight">
+              The feedback on that photo
+            </h2>
+            <p className={`mt-3 leading-relaxed ${mutedText}`}>
+              Every area gets a score, what works, and one thing to try next time. This is the real
+              answer, cut short after three areas.
+            </p>
+          </div>
+          <div className={card}>
+            <FeedbackView feedback={feedbackPreview} />
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="recipes-heading" className="border-y border-line bg-surface">

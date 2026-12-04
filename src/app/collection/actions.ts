@@ -2,6 +2,7 @@
 
 import { del } from "@vercel/blob";
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { isPaintStatus, parseMiniature, type MiniatureValues } from "@/lib/miniatures";
@@ -83,5 +84,6 @@ export async function deleteMiniature(formData: FormData) {
     });
   }
 
-  refresh();
+  // Deleting is done from the miniature's own page, which no longer exists
+  redirect("/collection");
 }
