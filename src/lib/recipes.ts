@@ -1,6 +1,5 @@
-// The shape of AI painting recipes and the paint-shelf scan, kept free from the
-// API client so they can be unit tested. Paints are always answered with ids
-// from our paint list, so the AI can't invent paints that don't exist.
+// Paints are always answered with ids from our own list, so the AI can't
+// invent paints that don't exist.
 import { z } from "zod";
 import { brands, CLOSE_ENOUGH, getPaint, nearestPaint, paintIds, type Brand, type Paint } from "./paints";
 

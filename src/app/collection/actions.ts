@@ -6,8 +6,6 @@ import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { isPaintStatus, parseMiniature, type MiniatureValues } from "@/lib/miniatures";
 
-// What the add form gets back. On error the typed values are returned, so the
-// form can show them again (React empties a form after its action has run).
 export type MiniatureFormState =
   | { status: "error"; error: string; values: MiniatureValues }
   | { status: "success"; addedName: string; submittedAt: number }
@@ -74,7 +72,6 @@ export async function deleteMiniature(formData: FormData) {
     select: { url: true },
   });
 
-  // Same ownership check as above
   await prisma.miniature.deleteMany({
     where: { id, userId: session.user.id },
   });

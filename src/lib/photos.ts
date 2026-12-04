@@ -1,4 +1,3 @@
-// The rules for uploaded photos, kept free from Next.js and Blob so they can be unit tested.
 
 // Vercel functions accept at most 4.5 MB per request. The browser shrinks
 // photos before upload, so real files land far below this.

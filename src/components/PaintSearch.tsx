@@ -6,7 +6,6 @@ import { PaintSwatch } from "@/components/PaintSwatch";
 import { brands, searchPaints, type Brand } from "@/lib/paints";
 import { buttonSecondary, card, input, label, mutedText } from "@/lib/ui";
 
-// Search the paint list and add paints one at a time
 export function PaintSearch({ ownedIds }: { ownedIds: string[] }) {
   const [query, setQuery] = useState("");
   const [brand, setBrand] = useState<Brand | "">("");

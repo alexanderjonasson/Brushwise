@@ -12,13 +12,9 @@ import { deleteMiniature } from "./actions";
 
 export const metadata: Metadata = { title: "My collection – Brushwise" };
 
-// Protected content: requireUser() sends anyone who isn't signed in to /sign-in.
-// It reads the session cookie, so it runs per request inside <Suspense>,
-// while the heading around it can be prerendered.
 async function CollectionContent() {
   const session = await requireUser();
 
-  // Only this user's miniatures, newest first
   const miniatures = await prisma.miniature.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },

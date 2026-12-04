@@ -1,4 +1,3 @@
-// The rules for miniatures, kept free from the database so they can be unit tested.
 import { z } from "zod";
 
 // Same values as the PaintStatus enum in prisma/schema.prisma.
@@ -30,7 +29,6 @@ type ParseResult =
     }
   | { success: false; error: string };
 
-// An empty optional field is saved as null, not as an empty string
 const optionalText = (max: number, message: string) =>
   z
     .string()
