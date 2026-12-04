@@ -7,10 +7,10 @@ import { remainingAiToday } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
 import { brands, getPaint, type Paint } from "@/lib/paints";
 import { prisma } from "@/lib/prisma";
-import { buttonSecondary, card, mutedText } from "@/lib/ui";
+import { button, card, mutedText } from "@/lib/ui";
 import { removePaint } from "./actions";
 
-export const metadata: Metadata = { title: "My paints – Brushwise" };
+export const metadata: Metadata = { title: "My paints" };
 
 async function PaintsContent() {
   const session = await requireUser();
@@ -66,7 +66,7 @@ async function PaintsContent() {
                         <button
                           type="submit"
                           aria-label={`Remove ${paint.brand} ${paint.name}`}
-                          className={`${buttonSecondary} px-2.5 py-1 text-xs`}>
+                          className={button("secondary", "xs")}>
                           Remove
                         </button>
                       </form>
@@ -85,7 +85,7 @@ async function PaintsContent() {
 export default function PaintsPage() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">My paints</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">My paints</h1>
       <p className={`mt-2 ${mutedText}`}>
         The paints you own. Recipes use them first and tell you what&apos;s missing.
       </p>

@@ -55,7 +55,7 @@ export function UploadPhotoForm({ miniatureId }: { miniatureId: string }) {
           required
           onChange={(event) => setHasFile(Boolean(event.currentTarget.files?.length))}
           aria-describedby="photo-hint"
-          className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1 file:text-sm file:font-medium dark:file:bg-neutral-800 dark:file:text-neutral-100`}
+          className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-surface-2 file:px-3 file:py-1 file:text-sm file:font-medium`}
         />
         <span id="photo-hint" className={`mt-1 block text-xs ${mutedText}`}>
           JPEG, PNG or WebP. Large photos are shrunk before upload.
@@ -69,7 +69,7 @@ export function UploadPhotoForm({ miniatureId }: { miniatureId: string }) {
           </p>
         )}
         {state?.status === "success" && !pending && (
-          <p className="text-sm text-green-700 dark:text-green-400">Photo added.</p>
+          <p className="text-sm text-success">Photo added.</p>
         )}
       </div>
 

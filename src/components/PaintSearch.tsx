@@ -4,7 +4,7 @@ import { useState } from "react";
 import { addPaint } from "@/app/paints/actions";
 import { PaintSwatch } from "@/components/PaintSwatch";
 import { brands, searchPaints, type Brand } from "@/lib/paints";
-import { buttonSecondary, card, input, label, mutedText } from "@/lib/ui";
+import { button, card, input, label, mutedText } from "@/lib/ui";
 
 export function PaintSearch({ ownedIds }: { ownedIds: string[] }) {
   const [query, setQuery] = useState("");
@@ -47,14 +47,14 @@ export function PaintSearch({ ownedIds }: { ownedIds: string[] }) {
         <div aria-live="polite">
           {results.length === 0 ?
             <p className={`text-sm ${mutedText}`}>No paints match &quot;{query}&quot;.</p>
-          : <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+          : <ul className="divide-y divide-line">
               {results.map((paint) => (
                 <li key={paint.id} className="flex items-center gap-3 py-2">
                   <PaintSwatch paint={paint} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{paint.name}</p>
                     <p className={`text-xs ${mutedText}`}>
-                      {paint.brand} · {paint.type}
+                      {paint.brand}, {paint.type}
                     </p>
                   </div>
                   {owned.has(paint.id) ?
@@ -64,7 +64,7 @@ export function PaintSearch({ ownedIds }: { ownedIds: string[] }) {
                       <button
                         type="submit"
                         aria-label={`Add ${paint.brand} ${paint.name}`}
-                        className={`${buttonSecondary} py-1.5`}>
+                        className={button("secondary", "sm")}>
                         Add
                       </button>
                     </form>

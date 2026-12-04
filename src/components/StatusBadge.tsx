@@ -1,15 +1,16 @@
 import { statusLabels, type PaintStatus } from "@/lib/miniatures";
 
-const badgeColors: Record<PaintStatus, string> = {
-  UNPAINTED: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-  IN_PROGRESS: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  DONE: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
+// A dot that fills up as the miniature gets painted: empty, half, full
+const dots: Record<PaintStatus, string> = {
+  UNPAINTED: "border-muted",
+  IN_PROGRESS: "border-accent bg-[linear-gradient(90deg,var(--accent)_50%,transparent_50%)]",
+  DONE: "border-success bg-success",
 };
 
 export function StatusBadge({ status }: { status: PaintStatus }) {
   return (
-    <span
-      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeColors[status]}`}>
+    <span className="inline-flex items-center gap-1.5 text-sm text-muted">
+      <span aria-hidden="true" className={`size-2.5 rounded-full border-[1.5px] ${dots[status]}`} />
       {statusLabels[status]}
     </span>
   );

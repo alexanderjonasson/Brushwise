@@ -5,12 +5,12 @@ import { AddMiniatureForm } from "@/components/AddMiniatureForm";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StatusSelect } from "@/components/StatusSelect";
 import { requireUser } from "@/lib/dal";
-import { countByStatus, paintStatuses, statusLabels } from "@/lib/miniatures";
+import { countByStatus, paintStatuses } from "@/lib/miniatures";
 import { prisma } from "@/lib/prisma";
-import { buttonSecondary, card, link, mutedText } from "@/lib/ui";
+import { button, card, link, mutedText } from "@/lib/ui";
 import { deleteMiniature } from "./actions";
 
-export const metadata: Metadata = { title: "My collection – Brushwise" };
+export const metadata: Metadata = { title: "My collection" };
 
 async function CollectionContent() {
   const session = await requireUser();
@@ -32,14 +32,25 @@ async function CollectionContent() {
 
   return (
     <>
-      <dl className="mt-6 grid grid-cols-3 gap-3">
-        {paintStatuses.map((status) => (
-          <div key={status} className={`${card} p-4`}>
-            <dt className={`text-sm ${mutedText}`}>{statusLabels[status]}</dt>
-            <dd className="mt-1 text-2xl font-semibold">{counts[status]}</dd>
+      {miniatures.length > 0 && (
+        <section aria-label="Progress" className="mt-6">
+          {/* Done first, then in progress, so the bar fills up from the left */}
+          <div aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-line">
+            <span className="bg-success" style={{ width: `${(counts.DONE / miniatures.length) * 100}%` }} />
+            <span className="bg-accent" style={{ width: `${(counts.IN_PROGRESS / miniatures.length) * 100}%` }} />
           </div>
-        ))}
-      </dl>
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+            {paintStatuses.map((status) => (
+              <div key={status} className="flex items-center gap-2">
+                <dt>
+                  <StatusBadge status={status} />
+                </dt>
+                <dd className="font-semibold tabular-nums">{counts[status]}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <div className="mt-8">
         <AddMiniatureForm />
@@ -53,7 +64,7 @@ async function CollectionContent() {
         <div className={`${card} mt-4 text-center`}>
           <p className="font-medium">No miniatures yet</p>
           <p className={`mt-1 text-sm ${mutedText}`}>
-            Add your first one above – even the ones still on the sprue count.
+            Add your first one above. The ones still on the sprue count too.
           </p>
         </div>
       : <ul className="mt-4 space-y-3">
@@ -75,7 +86,7 @@ async function CollectionContent() {
                       `${miniature._count.photos} ${miniature._count.photos === 1 ? "photo" : "photos"}`,
                     ]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(", ")}
                   </p>
                   {miniature.notes && (
                     <p className="mt-2 text-sm whitespace-pre-line">{miniature.notes}</p>
@@ -93,7 +104,7 @@ async function CollectionContent() {
                     <button
                       type="submit"
                       aria-label={`Delete ${miniature.name}`}
-                      className={`${buttonSecondary} py-1.5 text-red-700 dark:text-red-400`}>
+                      className={button("danger", "sm")}>
                       Delete
                     </button>
                   </form>
@@ -110,7 +121,7 @@ async function CollectionContent() {
 export default function CollectionPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">My collection</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">My collection</h1>
       <p className={`mt-2 ${mutedText}`}>Everything on your painting desk, from unpainted to done.</p>
       <Suspense fallback={<p className={`mt-6 ${mutedText}`}>Loading your collection...</p>}>
         <CollectionContent />

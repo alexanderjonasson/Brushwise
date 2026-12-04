@@ -11,10 +11,10 @@ import { requireUser } from "@/lib/dal";
 import { remainingAiToday } from "@/lib/ai-usage";
 import { DAILY_AI_LIMIT } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
-import { buttonSecondary, card, link, mutedText } from "@/lib/ui";
+import { button, buttonSecondary, card, link, mutedText } from "@/lib/ui";
 import { deletePhoto } from "./actions";
 
-export const metadata: Metadata = { title: "Miniature – Brushwise" };
+export const metadata: Metadata = { title: "Miniature" };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 
@@ -54,7 +54,7 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">{miniature.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{miniature.name}</h1>
         <StatusBadge status={miniature.status} />
       </div>
       {miniature.faction && <p className={`mt-1 ${mutedText}`}>{miniature.faction}</p>}
@@ -91,7 +91,7 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
             <li key={photo.id} className={`${card} overflow-hidden p-0`}>
               <div className="grid sm:grid-cols-2">
                 <div>
-                  <div className="relative aspect-square bg-neutral-100 dark:bg-neutral-800">
+                  <div className="relative aspect-square bg-surface-2">
                     <Image
                       src={photo.url}
                       alt={`Photo ${miniature.photos.length - index} of ${miniature.name}`}
@@ -108,14 +108,14 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
                       <input type="hidden" name="id" value={photo.id} />
                       <button
                         type="submit"
-                        className={`${buttonSecondary} py-1.5 text-red-700 dark:text-red-400`}>
+                        className={button("danger", "sm")}>
                         Delete photo
                       </button>
                     </form>
                   </div>
                 </div>
 
-                <div className="border-t border-neutral-200 p-4 sm:border-t-0 sm:border-l dark:border-neutral-800">
+                <div className="border-t border-line p-4 sm:border-t-0 sm:border-l">
                   {photo.feedback ?
                     <FeedbackView feedback={photo.feedback} />
                   : <div className="flex h-full flex-col justify-center gap-3">

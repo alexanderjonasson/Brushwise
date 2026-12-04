@@ -43,7 +43,7 @@ export function AddMiniatureForm() {
           </p>
         )}
         {state?.status === "success" && (
-          <p className="text-sm text-green-700 dark:text-green-400">
+          <p className="text-sm text-success">
             Added {state.addedName} to your collection.
           </p>
         )}

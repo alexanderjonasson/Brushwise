@@ -79,7 +79,7 @@ export function NameAndFactionFields({ defaultName = "", defaultFaction = "" }: 
             id={listId}
             role="listbox"
             aria-label="Suggested units"
-            className="absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+            className="absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-line bg-surface py-1 shadow-lg">
             {suggestions.map((entry, index) => (
               <li
                 key={`${entry.game}/${entry.faction}/${entry.name}`}
@@ -93,11 +93,11 @@ export function NameAndFactionFields({ defaultName = "", defaultFaction = "" }: 
                 }}
                 onMouseEnter={() => setActive(index)}
                 className={`cursor-pointer px-3 py-2 text-sm ${
-                  index === active ? "bg-amber-100 dark:bg-amber-950" : ""
+                  index === active ? "bg-warning-soft" : ""
                 }`}>
                 <span className="font-medium">{entry.name}</span>
                 <span className={`block text-xs ${mutedText}`}>
-                  {entry.faction} · {entry.game}
+                  {entry.faction}, {entry.game}
                 </span>
               </li>
             ))}

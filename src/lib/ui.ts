@@ -1,23 +1,46 @@
-// Shared Tailwind classes
+// Shared Tailwind classes. Colours are the tokens in globals.css, so every
+// class works in light and dark mode.
 
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-neutral-950";
+export const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
-const buttonBase = `inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+const buttonBase = `inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
 
-export const buttonPrimary = `${buttonBase} bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-500 dark:text-neutral-950 dark:hover:bg-amber-400`;
+// Colour and size are kept apart so two classes never set the same property
+// on one element, where the CSS order would decide which one wins.
+const buttonColors = {
+  primary: "bg-accent text-on-accent hover:bg-accent-hover",
+  secondary: "border border-line-strong bg-surface text-ink hover:border-ink",
+  quiet: "text-muted hover:bg-surface-2 hover:text-ink",
+  danger: "border border-line-strong bg-surface text-danger hover:border-danger",
+};
 
-export const buttonSecondary = `${buttonBase} border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800`;
+const buttonSizes = {
+  xs: "px-2.5 py-1 text-xs",
+  sm: "px-3 py-1.5 text-sm",
+  md: "px-4 py-2 text-sm",
+  lg: "px-5 py-3 text-base",
+};
 
-export const link = `rounded font-medium text-amber-700 underline-offset-4 hover:underline dark:text-amber-400 ${focusRing}`;
+export function button(color: keyof typeof buttonColors, size: keyof typeof buttonSizes = "md") {
+  return `${buttonBase} ${buttonColors[color]} ${buttonSizes[size]}`;
+}
 
-export const input = `w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:[color-scheme:dark] ${focusRing}`;
+export const buttonPrimary = button("primary");
+
+export const buttonSecondary = button("secondary");
+
+export const link = `rounded-sm font-medium text-accent-ink underline decoration-accent-ink/30 underline-offset-4 hover:decoration-accent-ink ${focusRing}`;
+
+export const input = `w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted ${focusRing}`;
 
 export const label = "mb-1 block text-sm font-medium";
 
-export const card =
-  "rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900";
+// A bordered panel. No shadow: the border separates it from the page.
+export const card = "rounded-lg border border-line bg-surface p-6";
 
-export const mutedText = "text-neutral-600 dark:text-neutral-400";
+export const mutedText = "text-muted";
 
-export const errorText = "text-sm text-red-700 dark:text-red-400";
+export const errorText = "text-sm text-danger";
+
+export const successText = "text-sm text-success";
