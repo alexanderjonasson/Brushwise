@@ -84,7 +84,7 @@ export function RecipeForm({ aiLeft, ownedCount, miniature }: Props) {
           </p>
         )}
         {pending && (
-          <p className={`text-sm ${mutedText}`}>Planning your scheme – this usually takes 20–40 seconds.</p>
+          <p className={`text-sm ${mutedText}`}>Planning your scheme. This usually takes 20 to 40 seconds.</p>
         )}
       </div>
 

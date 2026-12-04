@@ -4,7 +4,7 @@ import { SignUpForm } from "@/components/SignUpForm";
 import { RedirectIfSignedIn } from "@/components/RedirectIfSignedIn";
 import { card, mutedText } from "@/lib/ui";
 
-export const metadata: Metadata = { title: "Create account – Brushwise" };
+export const metadata: Metadata = { title: "Create account" };
 
 export default function SignUpPage() {
   return (
@@ -13,7 +13,7 @@ export default function SignUpPage() {
         <RedirectIfSignedIn />
       </Suspense>
       <div className={card}>
-        <h1 className="text-2xl font-bold tracking-tight">Create account</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Create account</h1>
         <p className={`mt-1 mb-6 text-sm ${mutedText}`}>
           Start tracking your miniatures and get feedback on your painting.
         </p>

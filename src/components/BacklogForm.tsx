@@ -45,7 +45,7 @@ export function BacklogForm({ aiLeft }: { aiLeft: number }) {
     <div className={`${card} space-y-6`}>
       <h2 className="text-lg font-semibold">Add a box</h2>
 
-      <form onSubmit={handleScan} className="space-y-3 rounded-xl bg-neutral-50 p-4 dark:bg-neutral-800/50">
+      <form onSubmit={handleScan} className="space-y-3 rounded-lg bg-surface-2 p-4">
         <p className="text-sm">
           <span className="font-medium">Scan the box</span>{" "}
           <span className={mutedText}>– AI reads the name and how many models it holds.</span>
@@ -56,7 +56,7 @@ export function BacklogForm({ aiLeft }: { aiLeft: number }) {
           accept="image/jpeg,image/png,image/webp"
           aria-label="Photo of the box"
           onChange={(event) => setHasFile(Boolean(event.currentTarget.files?.length))}
-          className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1 file:text-sm file:font-medium dark:file:bg-neutral-800 dark:file:text-neutral-100`}
+          className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-surface-2 file:px-3 file:py-1 file:text-sm file:font-medium`}
         />
         {aiLeft > 0 ?
           <button type="submit" disabled={preparing || scanning || !hasFile} className={buttonSecondary}>
@@ -75,11 +75,11 @@ export function BacklogForm({ aiLeft }: { aiLeft: number }) {
               {scanned.isBox ?
                 <>
                   Filled in from the photo. Check the details below.
-                  {!scanned.quantityPrinted && " The number of models is a guess – please check it."}
+                  {!scanned.quantityPrinted && " The number of models is a guess, so check it."}
                 </>
               : "That doesn't look like a box. Fill in the details by hand, or try another photo."}
               {scanned.model === "mock" && (
-                <span className={`block text-xs ${mutedText}`}>Example answer – no AI was called</span>
+                <span className={`block text-xs ${mutedText}`}>Example answer, no AI was called</span>
               )}
             </p>
           )}
@@ -132,7 +132,7 @@ export function BacklogForm({ aiLeft }: { aiLeft: number }) {
             </p>
           )}
           {saved?.status === "success" && formKey.startsWith("saved") && (
-            <p className="text-sm text-green-700 dark:text-green-400">Added to your pile of shame.</p>
+            <p className="text-sm text-success">Added to your pile of shame.</p>
           )}
         </div>
 

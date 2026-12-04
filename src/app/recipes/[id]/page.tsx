@@ -9,10 +9,10 @@ import { requireUser } from "@/lib/dal";
 import { getPaint, paints } from "@/lib/paints";
 import { prisma } from "@/lib/prisma";
 import { buildRecipeView, missingPaints, recipeSchema } from "@/lib/recipes";
-import { buttonSecondary, card, link, mutedText } from "@/lib/ui";
+import { button, card, link, mutedText } from "@/lib/ui";
 import { deleteRecipe } from "../actions";
 
-export const metadata: Metadata = { title: "Recipe – Brushwise" };
+export const metadata: Metadata = { title: "Recipe" };
 
 // The JSON columns are checked against the schema that shaped the AI's answer
 const storedParts = recipeSchema.pick({ steps: true, mixes: true });
@@ -48,7 +48,7 @@ async function RecipeContent({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-wrap items-start gap-6">
         {/* The user's own photo of the miniature, if there is one */}
         {photo && (
-          <div className="relative size-32 shrink-0 overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800">
+          <div className="relative size-32 shrink-0 overflow-hidden rounded-lg bg-surface-2">
             <Image src={photo.url} alt={recipe.subject} fill sizes="128px" className="object-cover" />
           </div>
         )}
@@ -59,11 +59,11 @@ async function RecipeContent({ params }: { params: Promise<{ id: string }> }) {
                 {recipe.subject}
               </Link>
             : recipe.subject}
-            {recipe.style && ` · ${recipe.style}`}
+            {recipe.style && `, ${recipe.style}`}
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">{recipe.title}</h1>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{recipe.title}</h1>
           {recipe.model === "mock" && (
-            <p className={`mt-1 text-xs ${mutedText}`}>Example answer – no AI was called</p>
+            <p className={`mt-1 text-xs ${mutedText}`}>Example answer, no AI was called</p>
           )}
           <p className="mt-3 leading-relaxed">{recipe.summary}</p>
         </div>
@@ -76,14 +76,14 @@ async function RecipeContent({ params }: { params: Promise<{ id: string }> }) {
             <span className={`font-normal ${mutedText}`}>({missing.length} missing)</span>
           </h2>
           {missing.length === 0 ?
-            <p className="mt-2 text-sm text-green-700 dark:text-green-400">
+            <p className="mt-2 text-sm text-success">
               You own every paint in this recipe.
             </p>
           : <ul className="mt-3 space-y-2">
               {missing.map((paint) => (
                 <li key={paint.id} className="flex items-center gap-2 text-sm">
                   <PaintSwatch paint={paint} size="sm" />
-                  {paint.name} <span className={mutedText}>· {paint.brand}</span>
+                  {paint.name} <span className={`text-sm ${mutedText}`}>{paint.brand}</span>
                 </li>
               ))}
             </ul>
@@ -112,7 +112,7 @@ async function RecipeContent({ params }: { params: Promise<{ id: string }> }) {
             </ul>
           }
           <p className={`mt-3 text-xs ${mutedText}`}>
-            Mixes are AI suggestions – test on a spare part first.
+            Mixes are AI suggestions, so test them on a spare part first.
           </p>
         </div>
       </div>
@@ -123,7 +123,7 @@ async function RecipeContent({ params }: { params: Promise<{ id: string }> }) {
 
       <form action={deleteRecipe} className="mt-10">
         <input type="hidden" name="id" value={recipe.id} />
-        <button type="submit" className={`${buttonSecondary} text-red-700 dark:text-red-400`}>
+        <button type="submit" className={button("danger")}>
           Delete recipe
         </button>
       </form>

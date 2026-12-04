@@ -5,7 +5,7 @@ import { SignInForm } from "@/components/SignInForm";
 import { RedirectIfSignedIn } from "@/components/RedirectIfSignedIn";
 import { card, mutedText } from "@/lib/ui";
 
-export const metadata: Metadata = { title: "Sign in – Brushwise" };
+export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage() {
   return (
@@ -14,10 +14,10 @@ export default function SignInPage() {
         <RedirectIfSignedIn />
       </Suspense>
       <div className={card}>
-        <h1 className="text-2xl font-bold tracking-tight">Sign in</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
         <p className={`mt-1 mb-6 text-sm ${mutedText}`}>Welcome back to your painting desk.</p>
         <SignInForm />
-        <div className="mt-6 border-t border-neutral-200 pt-6 dark:border-neutral-800">
+        <div className="mt-6 border-t border-line pt-6">
           <p className={`mb-3 text-sm ${mutedText}`}>Just looking around?</p>
           <DemoButton />
         </div>

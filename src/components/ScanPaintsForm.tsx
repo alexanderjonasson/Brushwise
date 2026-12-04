@@ -52,7 +52,7 @@ export function ScanPaintsForm({ ownedIds, aiLeft }: { ownedIds: string[]; aiLef
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={(event) => setHasFile(Boolean(event.currentTarget.files?.length))}
-            className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1 file:text-sm file:font-medium dark:file:bg-neutral-800 dark:file:text-neutral-100`}
+            className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-surface-2 file:px-3 file:py-1 file:text-sm file:font-medium`}
           />
         </label>
         {aiLeft > 0 ?
@@ -72,7 +72,7 @@ export function ScanPaintsForm({ ownedIds, aiLeft }: { ownedIds: string[]; aiLef
         {scan?.status === "ok" && (
           <>
             {scan.model === "mock" && (
-              <p className={`text-xs ${mutedText}`}>Example answer – no AI was called</p>
+              <p className={`text-xs ${mutedText}`}>Example answer, no AI was called</p>
             )}
             {newSuggestions.length === 0 ?
               <p className="text-sm">
@@ -88,17 +88,17 @@ export function ScanPaintsForm({ ownedIds, aiLeft }: { ownedIds: string[]; aiLef
                       const paint = getPaint(match.paintId)!;
                       return (
                         <li key={paint.id}>
-                          <label className="flex items-center gap-3 rounded-lg p-2 hover:bg-neutral-50 dark:hover:bg-neutral-800">
+                          <label className="flex items-center gap-3 rounded-lg p-2 hover:bg-surface-2">
                             <input
                               type="checkbox"
                               name="paintId"
                               value={paint.id}
                               defaultChecked={match.confidence === "high"}
-                              className="size-4 accent-amber-500"
+                              className="size-4 accent-[var(--accent)]"
                             />
                             <PaintSwatch paint={paint} size="sm" />
                             <span className="flex-1 text-sm">
-                              {paint.name} <span className={mutedText}>· {paint.brand}</span>
+                              {paint.name} <span className={`text-sm ${mutedText}`}>{paint.brand}</span>
                             </span>
                             {match.confidence === "low" && (
                               <span className={`text-xs ${mutedText}`}>Not sure</span>
@@ -123,7 +123,7 @@ export function ScanPaintsForm({ ownedIds, aiLeft }: { ownedIds: string[]; aiLef
         )}
 
         {added && (
-          <p className="text-sm text-green-700 dark:text-green-400">
+          <p className="text-sm text-success">
             Added {added.added} {added.added === 1 ? "paint" : "paints"}.
           </p>
         )}

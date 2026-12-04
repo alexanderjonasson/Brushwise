@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { card, link, mutedText } from "@/lib/ui";
 
-export const metadata: Metadata = { title: "Recipes – Brushwise" };
+export const metadata: Metadata = { title: "Recipes" };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 
@@ -56,7 +56,7 @@ async function RecipesContent({ searchParams }: { searchParams: PageProps<"/reci
                 {recipe.title}
               </Link>
               <p className={`text-sm ${mutedText}`}>
-                {recipe.subject} · {dateFormat.format(recipe.createdAt)}
+                {recipe.subject}, {dateFormat.format(recipe.createdAt)}
               </p>
             </li>
           ))}
@@ -69,7 +69,7 @@ async function RecipesContent({ searchParams }: { searchParams: PageProps<"/reci
 export default function RecipesPage({ searchParams }: PageProps<"/recipes">) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">Painting recipes</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Painting recipes</h1>
       <p className={`mt-2 ${mutedText}`}>
         Step-by-step schemes built from the paints you own, with what you&apos;re missing and what
         you can mix instead.

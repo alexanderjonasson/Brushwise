@@ -2,14 +2,18 @@
 
 import { useActionState } from "react";
 import { startDemo } from "@/app/auth-actions";
-import { buttonSecondary } from "@/lib/ui";
+import { button } from "@/lib/ui";
 
-export function DemoButton({ className = "" }: { className?: string }) {
+// On the start page it's the main action; on the sign-in page a secondary one
+export function DemoButton({ className = "", primary = false }: { className?: string; primary?: boolean }) {
   const [, formAction, pending] = useActionState(startDemo, null);
 
   return (
     <form action={formAction} className={className}>
-      <button type="submit" disabled={pending} className={`${buttonSecondary} w-full`}>
+      <button
+        type="submit"
+        disabled={pending}
+        className={`${primary ? button("primary", "lg") : button("secondary")} w-full`}>
         {pending ? "Setting up your demo..." : "Try it without an account"}
       </button>
     </form>

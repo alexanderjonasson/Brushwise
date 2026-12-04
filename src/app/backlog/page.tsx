@@ -5,10 +5,10 @@ import { BacklogForm } from "@/components/BacklogForm";
 import { remainingAiToday } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
-import { buttonPrimary, buttonSecondary, card, mutedText } from "@/lib/ui";
+import { button, card, mutedText } from "@/lib/ui";
 import { deleteBacklogItem, startPainting } from "./actions";
 
-export const metadata: Metadata = { title: "Pile of shame – Brushwise" };
+export const metadata: Metadata = { title: "Pile of shame" };
 
 async function BacklogContent() {
   const session = await requireUser();
@@ -52,7 +52,7 @@ async function BacklogContent() {
       : <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {items.map((item) => (
             <li key={item.id} className={`${card} flex gap-4 p-4`}>
-              <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-800">
+              <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-surface-2">
                 {item.photoUrl ?
                   <Image src={item.photoUrl} alt={`Box of ${item.name}`} fill sizes="80px" className="object-cover" />
                 : <span className={`flex size-full items-center justify-center text-2xl ${mutedText}`} aria-hidden="true">
@@ -65,7 +65,7 @@ async function BacklogContent() {
                 <p className={`text-sm ${mutedText}`}>
                   {[item.faction, `${item.quantity} ${item.quantity === 1 ? "model" : "models"}`]
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(", ")}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <form action={startPainting}>
@@ -73,7 +73,7 @@ async function BacklogContent() {
                     <button
                       type="submit"
                       aria-label={`Start painting one model from ${item.name}`}
-                      className={`${buttonPrimary} px-3 py-1.5 text-xs`}>
+                      className={button("primary", "sm")}>
                       Start painting one
                     </button>
                   </form>
@@ -82,7 +82,7 @@ async function BacklogContent() {
                     <button
                       type="submit"
                       aria-label={`Remove ${item.name}`}
-                      className={`${buttonSecondary} px-3 py-1.5 text-xs text-red-700 dark:text-red-400`}>
+                      className={button("danger", "sm")}>
                       Remove
                     </button>
                   </form>
@@ -99,7 +99,7 @@ async function BacklogContent() {
 export default function BacklogPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">Pile of shame</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Pile of shame</h1>
       <p className={`mt-2 ${mutedText}`}>
         Boxes and kits you haven&apos;t started yet. When you start a model, it moves to your
         collection.
