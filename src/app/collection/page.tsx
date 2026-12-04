@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { requireUser } from "@/lib/dal";
 import { countByStatus, paintStatuses } from "@/lib/miniatures";
 import { prisma } from "@/lib/prisma";
-import { focusRing, mutedText } from "@/lib/ui";
+import { focusRing, mutedText, stagger } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "My collection" };
 
@@ -81,10 +81,10 @@ async function CollectionContent() {
             </div>
           ) : (
             <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
-              {miniatures.map((miniature) => {
+              {miniatures.map((miniature, i) => {
                 const photo = miniature.photos[0];
                 return (
-                  <li key={miniature.id} className="group relative">
+                  <li key={miniature.id} style={stagger(i)} className="lift group relative">
                     <div
                       className={`relative aspect-[4/5] overflow-hidden rounded-md ${photo ? "bg-surface" : "border border-dashed border-line-strong"}`}
                     >
@@ -94,12 +94,16 @@ async function CollectionContent() {
                           alt=""
                           fill
                           sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                         />
                       ) : (
                         <div
-                          className={`flex h-full items-center justify-center p-4 text-center text-sm ${mutedText}`}
+                          className={`flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-sm transition-colors group-hover:text-ink ${mutedText}`}
                         >
+                          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+                            <circle cx="12" cy="12.5" r="3.25" />
+                          </svg>
                           No photo yet
                         </div>
                       )}

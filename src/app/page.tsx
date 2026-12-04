@@ -8,7 +8,7 @@ import { getSession } from "@/lib/dal";
 import { exampleFeedback } from "@/lib/example-feedback";
 import { getPaint } from "@/lib/paints";
 import belakor from "@/assets/belakor.jpg";
-import { button, card, link, mutedText } from "@/lib/ui";
+import { button, card, link, mutedText, stagger } from "@/lib/ui";
 
 // The first areas of the real answer are enough to show what feedback looks like
 const feedbackPreview = {
@@ -77,24 +77,24 @@ export default function Home() {
     <main className="w-full">
       <section className="mx-auto grid w-full max-w-5xl items-start gap-12 px-4 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1fr_30rem]">
         <div className="lg:pt-6">
-          <h1 className="text-4xl leading-[1.05] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl">
+          <h1 style={stagger(0)} className="lift text-4xl leading-[1.05] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl">
             Paint better miniatures, one photo at a time
           </h1>
-          <p className={`mt-6 max-w-[46ch] text-lg leading-relaxed ${mutedText}`}>
+          <p style={stagger(1)} className={`lift mt-6 max-w-[46ch] text-lg leading-relaxed ${mutedText}`}>
             Brushwise keeps track of your collection and gives you honest,
             practical feedback on every paint job, so you always know what to
             practise next.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div style={stagger(2)} className="lift mt-8 flex flex-wrap gap-3">
             <Suspense fallback={<span className="h-12" />}>
               <HeroActions />
             </Suspense>
           </div>
-          <p className={`mt-3 text-sm ${mutedText}`}>The demo opens with example miniatures, paints and a recipe.</p>
+          <p style={stagger(3)} className={`lift mt-3 text-sm ${mutedText}`}>The demo opens with example miniatures, paints and a recipe.</p>
         </div>
 
         <figure>
-          <div className="relative overflow-hidden rounded-lg">
+          <div className="unveil relative overflow-hidden rounded-lg">
             <Image
               src={belakor}
               alt="A painted Be'lakor miniature with blue-grey skin, red and purple wings and a blue flame sword, on a lava base"
@@ -102,12 +102,12 @@ export default function Home() {
               sizes="(min-width: 1024px) 30rem, 100vw"
               className="aspect-[5/4] w-full object-cover"
             />
-            <p className="absolute bottom-3 left-3 rounded-md bg-bg/85 px-3 py-2 leading-none backdrop-blur">
+            <p style={stagger(12)} className="lift absolute bottom-3 left-3 rounded-md bg-bg/85 px-3 py-2 leading-none backdrop-blur">
               <span className="text-2xl font-bold text-success tabular-nums">{exampleFeedback.overallScore}</span>
               <span className={`text-sm ${mutedText}`}> / 10 from the AI coach</span>
             </p>
           </div>
-          <figcaption className={`mt-3 text-sm ${mutedText}`}>
+          <figcaption style={stagger(10)} className={`lift mt-3 text-sm ${mutedText}`}>
             A painted Be&apos;lakor, scored by Brushwise.{" "}
             <a href="#feedback-heading" className={link}>
               Read the feedback
@@ -127,7 +127,7 @@ export default function Home() {
               answer, cut short after three areas.
             </p>
           </div>
-          <div className={card}>
+          <div className={`reveal ${card}`}>
             <FeedbackView feedback={feedbackPreview} />
           </div>
         </div>
@@ -147,10 +147,10 @@ export default function Home() {
           </div>
           <ol aria-label="Example: blue armour" className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             {exampleScheme.map(({ stage, paint }, i) => (
-              <li key={paint.id} className="relative flex flex-col items-start">
+              <li key={paint.id} style={stagger(i)} className="drop relative flex flex-col items-start">
                 {/* The line between the pots shows the order */}
                 {i < exampleScheme.length - 1 && (
-                  <span aria-hidden="true" className="absolute top-7 left-14 hidden h-px w-[calc(100%-2rem)] bg-line-strong sm:block" />
+                  <span aria-hidden="true" className="draw-line absolute top-7 left-14 hidden h-px w-[calc(100%-2rem)] bg-line-strong sm:block" />
                 )}
                 <PaintSwatch paint={paint} size="lg" />
                 <span className={`mt-3 text-sm ${mutedText}`}>{stage}</span>
@@ -167,7 +167,7 @@ export default function Home() {
         </h2>
         <ol className="mt-8 grid gap-8 sm:grid-cols-3">
           {steps.map((step, index) => (
-            <li key={step.title} className="border-t-2 border-ink pt-4">
+            <li key={step.title} className="reveal border-t-2 border-ink pt-4">
               <h3 className="font-semibold">
                 <span className="mr-2 tabular-nums text-accent-ink">{index + 1}.</span>
                 {step.title}
@@ -179,7 +179,7 @@ export default function Home() {
 
         <dl className="mt-16 grid gap-x-12 gap-y-6 sm:grid-cols-2">
           {more.map(([term, text]) => (
-            <div key={term}>
+            <div key={term} className="reveal">
               <dt className="font-semibold">{term}</dt>
               <dd className={`mt-1 leading-relaxed ${mutedText}`}>{text}</dd>
             </div>
