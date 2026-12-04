@@ -1,5 +1,5 @@
 import { feedbackSchema } from "@/lib/feedback";
-import { mutedText } from "@/lib/ui";
+import { mutedText, stagger } from "@/lib/ui";
 
 type StoredFeedback = {
   overallScore: number;
@@ -23,9 +23,9 @@ function scoreColor(score: number) {
 function ScoreMarks({ score }: { score: number }) {
   const { fill } = scoreColor(score);
   return (
-    <span aria-hidden="true" className="flex gap-0.5">
+    <span aria-hidden="true" className="marks flex gap-0.5">
       {Array.from({ length: 10 }, (_, i) => (
-        <span key={i} className={`h-2.5 w-1.5 rounded-[1px] ${i < score ? fill : "bg-line"}`} />
+        <span key={i} style={stagger(i)} className={`h-2.5 w-1.5 rounded-[1px] ${i < score ? fill : "bg-line"}`} />
       ))}
     </span>
   );
