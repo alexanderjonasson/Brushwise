@@ -1,58 +1,32 @@
 @import "tailwindcss";
 
-/* Every colour comes from these tokens. Light mode is grey primer and dark
-   mode black primer, with ultramarine for actions; the paint swatches bring
-   the rest of the colour. Text keeps WCAG AA contrast on both. */
+/* Every colour comes from these tokens. The app is set on black primer,
+   like a miniature before the first coat: the photos and paint swatches
+   bring the colour, and ultramarine marks what you can press. Text keeps
+   WCAG AA contrast against every surface. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --bg: #eef0f2;
-  --surface: #ffffff;
-  --surface-2: #e5e8ec;
-  --line: #d8dce1;
-  --line-strong: #b6bcc5;
-  --ink: #15171c;
-  --muted: #555b65;
+  --bg: #17181b;
+  --surface: #1f2125;
+  --surface-2: #292c31;
+  --line: #31343a;
+  --line-strong: #4a4e56;
+  --ink: #ecedef;
+  --muted: #a3a8b1;
 
-  --accent: #2b3d99;
-  --accent-hover: #22317d;
-  --on-accent: #ffffff;
-  --accent-soft: #e2e6f6;
-  --accent-ink: #2b3d99;
+  --accent: #9fb1ff;
+  --accent-hover: #bac7ff;
+  --on-accent: #0f1946;
+  --accent-soft: #232a4d;
+  --accent-ink: #b3c1ff;
 
-  --success: #17703c;
-  --success-soft: #e2f2e8;
-  --warning: #85500a;
-  --warning-soft: #f8edd8;
-  --danger: #b3261e;
-  --danger-soft: #fbe8e6;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-
-    --bg: #121316;
-    --surface: #1b1d21;
-    --surface-2: #25282d;
-    --line: #2d3137;
-    --line-strong: #454a53;
-    --ink: #e9ebee;
-    --muted: #a1a7b1;
-
-    --accent: #9fb1ff;
-    --accent-hover: #bac7ff;
-    --on-accent: #0f1946;
-    --accent-soft: #1e2546;
-    --accent-ink: #aebdff;
-
-    --success: #7cd39b;
-    --success-soft: #11261a;
-    --warning: #efbd63;
-    --warning-soft: #2b2312;
-    --danger: #f2958b;
-    --danger-soft: #2e1715;
-  }
+  --success: #7cd39b;
+  --success-soft: #13291c;
+  --warning: #efbd63;
+  --warning-soft: #2e2613;
+  --danger: #f2958b;
+  --danger-soft: #311816;
 }
 
 @theme inline {
