@@ -7,7 +7,7 @@ import { remainingAiToday } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
 import { brands, getPaint, type Paint } from "@/lib/paints";
 import { prisma } from "@/lib/prisma";
-import { button, card, mutedText } from "@/lib/ui";
+import { button, card, mutedText, stagger } from "@/lib/ui";
 import { removePaint } from "./actions";
 
 export const metadata: Metadata = { title: "My paints" };
@@ -53,20 +53,19 @@ async function PaintsContent() {
                 <h3 className={`text-sm font-semibold ${mutedText}`}>
                   {brand} ({ofBrand.length})
                 </h3>
-                <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-                  {ofBrand.map((paint) => (
-                    <li key={paint.id} className={`${card} flex items-center gap-3 p-3`}>
-                      <PaintSwatch paint={paint} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{paint.name}</p>
-                        <p className={`text-xs ${mutedText}`}>{paint.type}</p>
-                      </div>
-                      <form action={removePaint}>
+                {/* A paint rack: the pots stand in rows, with the name on the label */}
+                <ul className="mt-3 grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 md:grid-cols-6">
+                  {ofBrand.map((paint, i) => (
+                    <li key={paint.id} style={stagger(i)} className="lift flex flex-col items-center text-center">
+                      <PaintSwatch paint={paint} size="lg" />
+                      <p className="mt-2 text-sm leading-tight font-medium">{paint.name}</p>
+                      <p className={`text-xs ${mutedText}`}>{paint.type}</p>
+                      <form action={removePaint} className="mt-1">
                         <input type="hidden" name="paintId" value={paint.id} />
                         <button
                           type="submit"
                           aria-label={`Remove ${paint.brand} ${paint.name}`}
-                          className={button("secondary", "xs")}>
+                          className={button("quiet", "xs")}>
                           Remove
                         </button>
                       </form>

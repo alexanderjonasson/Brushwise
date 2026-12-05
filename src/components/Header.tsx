@@ -2,14 +2,8 @@ import Link from "next/link";
 import { signOut } from "@/app/auth-actions";
 import { getSession } from "@/lib/dal";
 import { isDemoEmail } from "@/lib/demo";
+import { NavLinks } from "@/components/NavLinks";
 import { button, focusRing, mutedText } from "@/lib/ui";
-
-const appLinks = [
-  { href: "/collection", label: "Collection" },
-  { href: "/backlog", label: "Pile of shame" },
-  { href: "/paints", label: "Paints" },
-  { href: "/recipes", label: "Recipes" },
-];
 
 // Three drops of paint: Macragge Blue, Mephiston Red and Retributor Armour
 function LogoMark() {
@@ -38,7 +32,7 @@ export async function Header() {
           to keep your work.
         </p>
       )}
-      <header className="border-b border-line bg-surface">
+      <header className="border-b border-line">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
           <Link href="/" className={`flex items-center gap-2.5 rounded-sm ${focusRing}`}>
             <LogoMark />
@@ -49,14 +43,7 @@ export async function Header() {
             <>
               {/* On small screens the app links wrap onto their own row */}
               <nav aria-label="Main" className="order-last -mx-2 flex w-full overflow-x-auto sm:order-none sm:w-auto">
-                {appLinks.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`rounded-sm px-2 py-1 text-sm font-medium whitespace-nowrap hover:text-accent-ink ${focusRing}`}>
-                    {item.label}
-                  </Link>
-                ))}
+                <NavLinks />
               </nav>
               <div className="flex items-center gap-2">
                 <span className={`hidden text-sm md:inline ${mutedText}`}>{session.user.name}</span>

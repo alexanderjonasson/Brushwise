@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getPaint, paints } from "./paints";
-import {
-  buildRecipeView,
-  isBrand,
-  missingPaints,
-  mockPaintScan,
-  mockRecipe,
-  paintScanSchema,
-  recipeSchema,
-} from "./recipes";
+import { buildRecipeView, isBrand, missingPaints, mockPaintScan, mockRecipe, paintScanSchema, recipePalette, recipeSchema } from "./recipes";
 
 describe("recipe schemas", () => {
   it("accept the example answers used without an API key", () => {
@@ -64,5 +56,18 @@ describe("buildRecipeView", () => {
   it("lists each missing paint once", () => {
     const missing = missingPaints(buildRecipeView(steps, ["citadel-abaddon-black"], paints));
     expect(missing).toEqual([getPaint("citadel-retributor-armour")]);
+  });
+});
+
+describe("recipePalette", () => {
+  it("lists each paint once, in the order the steps use them", () => {
+    const palette = recipePalette(mockRecipe.steps);
+    const ids = palette.map((paint) => paint.id);
+    expect(ids).toEqual([...new Set(mockRecipe.steps.map((step) => step.paintId))]);
+  });
+
+  it("gives no paints for stored JSON it doesn't understand", () => {
+    expect(recipePalette([{ paintId: "not-a-paint" }])).toEqual([]);
+    expect(recipePalette(null)).toEqual([]);
   });
 });

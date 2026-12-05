@@ -8,7 +8,7 @@ I've painted miniatures for years and wanted feedback between painting sessions,
 
 **[Live demo](https://brushwise.vercel.app)**: press *Try it without an account* to get your own demo account with example data.
 
-![The start page: a painted Be'lakor miniature with its score of 8 out of 10 next to the headline](docs/home.png)
+![The start page: a painted Be'lakor miniature with numbered pins on the wings, head, legs, chains and base, next to the score for each area](docs/home.png)
 
 <p>
   <img src="docs/collection.png" alt="My collection: a photo gallery of miniatures with their paint status, and a form to add one" width="49%" />
@@ -32,7 +32,7 @@ Next.js 16, TypeScript, PostgreSQL with Prisma, Better Auth, the Claude API with
 
 **Photos.** Phone photos are often 5–10 MB, more than a Vercel function accepts, so the browser shrinks them to WebP before upload. The server then checks the file's first bytes instead of trusting the file name, and deleting a miniature also deletes its files in Blob.
 
-**A demo you can't break for others.** Visitors upload photos, so a shared demo login would show the next visitor whatever the last one uploaded. Instead *Try it without an account* creates a fresh account with example data, and a daily cron job deletes demo accounts and their files after 24 hours.
+**A demo you can't break for others.** Visitors upload photos, so a shared demo login would show the next visitor whatever the last one uploaded. Instead *Try it without an account* creates a fresh account with example data, and a daily cron job deletes demo accounts and their files after 24 hours. The demo starts with a real photo of a painted Be'lakor and the feedback it got. That file ships in `public/`, so deleting it and the cron job only ever pass Blob addresses to Blob's `del()`.
 
 **Free to develop.** With `AI_MODE=mock` (the default) every AI feature returns a realistic example answer, so development and tests never cost anything. The interface marks example answers clearly.
 

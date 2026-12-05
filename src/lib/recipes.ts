@@ -136,3 +136,18 @@ export const mockPaintScan: PaintScan = {
   ],
   unrecognised: [],
 };
+
+const storedSteps = recipeSchema.shape.steps;
+
+// The paints of a stored recipe, each once and in the order they are used.
+// Stored JSON that doesn't match the schema gives no paints.
+export function recipePalette(steps: unknown): Paint[] {
+  const parsed = storedSteps.safeParse(steps);
+  if (!parsed.success) return [];
+
+  const ids = [...new Set(parsed.data.map((step) => step.paintId))];
+  return ids.flatMap((id) => {
+    const paint = getPaint(id);
+    return paint ? [paint] : [];
+  });
+}

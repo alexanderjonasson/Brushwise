@@ -1,6 +1,7 @@
 import { del } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { DEMO_EMAIL_DOMAIN, demoExpiryCutoff } from "@/lib/demo";
+import { blobFiles } from "@/lib/photos";
 
 // Called once a day by Vercel Cron (see vercel.json). Vercel sends
 // CRON_SECRET as a bearer token, so nobody else can trigger it.
@@ -22,10 +23,12 @@ export async function GET(request: Request) {
     },
   });
 
-  const files = expired.flatMap((user) => [
-    ...user.miniatures.flatMap((miniature) => miniature.photos.map((photo) => photo.url)),
-    ...user.backlog.flatMap((item) => (item.photoUrl ? [item.photoUrl] : [])),
-  ]);
+  const files = blobFiles(
+    expired.flatMap((user) => [
+      ...user.miniatures.flatMap((miniature) => miniature.photos.map((photo) => photo.url)),
+      ...user.backlog.flatMap((item) => (item.photoUrl ? [item.photoUrl] : [])),
+    ]),
+  );
 
   // Files first: if this fails the users are still there and the next run
   // tries again, instead of leaving files nobody can find

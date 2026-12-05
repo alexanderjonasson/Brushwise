@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoData, demoEmail, demoExpiryCutoff, isDemoEmail } from "./demo";
 import { getPaint } from "./paints";
+import { blobFiles } from "./photos";
 
 describe("demo accounts", () => {
   it("recognises demo emails and nothing else", () => {
@@ -19,6 +20,12 @@ describe("demo accounts", () => {
     for (const id of demoData.paintIds) {
       expect(getPaint(id), id).toBeDefined();
     }
+  });
+
+  it("starts with one photo, served from /public instead of Blob", () => {
+    const photos = demoData.miniatures.flatMap((miniature) => (miniature.photo ? [miniature.photo] : []));
+    expect(photos).toHaveLength(1);
+    expect(blobFiles(photos.map((photo) => photo.url))).toEqual([]);
   });
 
   it("leaves some of the recipe's paints missing, so that part of the page shows", () => {

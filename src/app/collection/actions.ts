@@ -4,6 +4,7 @@ import { del } from "@vercel/blob";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/dal";
+import { blobFiles } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 import { isPaintStatus, parseMiniature, type MiniatureValues } from "@/lib/miniatures";
 
@@ -77,9 +78,10 @@ export async function deleteMiniature(formData: FormData) {
     where: { id, userId: session.user.id },
   });
 
-  if (photos.length > 0) {
+  const files = blobFiles(photos.map((photo) => photo.url));
+  if (files.length > 0) {
     // The miniature is already gone, so a failure here only leaves unused files
-    await del(photos.map((photo) => photo.url)).catch((error) => {
+    await del(files).catch((error) => {
       console.error("Could not delete photo files from Blob", error);
     });
   }

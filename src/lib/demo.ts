@@ -1,3 +1,4 @@
+import { exampleFeedback } from "./example-feedback";
 import { mockRecipe } from "./recipes";
 
 // "Try it without an account" gives every visitor their own throwaway
@@ -20,6 +21,16 @@ export function demoExpiryCutoff(now: Date): Date {
   return new Date(now.getTime() - DEMO_LIFETIME_HOURS * 60 * 60 * 1000);
 }
 
+// A real photo and the real feedback it got, so the gallery and a miniature's
+// page show what the app is for. The file is in /public, not in Blob.
+const demoPhoto = {
+  url: "/demo/belakor.jpg",
+  pathname: "demo/belakor.jpg",
+  contentType: "image/jpeg",
+  size: 178057,
+  feedback: { ...exampleFeedback, model: "example" },
+};
+
 // What a new demo account starts with, so there is something to look at
 // before spending any AI requests
 export const demoData = {
@@ -39,18 +50,21 @@ export const demoData = {
       faction: "Black Legion",
       status: "IN_PROGRESS",
       hasRecipe: true,
+      photo: null,
     },
     {
       name: "Intercessor Sergeant",
       faction: "Space Marines",
-      status: "DONE",
+      status: "UNPAINTED",
       hasRecipe: false,
+      photo: null,
     },
     {
       name: "Be'lakor",
       faction: "Chaos Daemons",
-      status: "UNPAINTED",
+      status: "DONE",
       hasRecipe: false,
+      photo: demoPhoto,
     },
   ],
   backlog: [
