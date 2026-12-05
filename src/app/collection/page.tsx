@@ -4,10 +4,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AddMiniatureForm } from "@/components/AddMiniatureForm";
 import { StatusBadge } from "@/components/StatusBadge";
+import { remainingAiToday } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
+import { isDemoEmail } from "@/lib/demo";
 import { countByStatus, paintStatuses } from "@/lib/miniatures";
 import { prisma } from "@/lib/prisma";
-import { focusRing, mutedText, stagger } from "@/lib/ui";
+import { buttonPrimary, focusRing, mutedText, stagger } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "My collection" };
 
@@ -66,6 +68,8 @@ async function CollectionContent() {
           </dl>
         </section>
       )}
+
+      {isDemoEmail(session.user.email) && <TryTheCoach miniatures={miniatures} userId={session.user.id} />}
 
       <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_20rem]">
         <section aria-labelledby="miniatures-heading">
@@ -140,6 +144,42 @@ async function CollectionContent() {
         <AddMiniatureForm />
       </div>
     </>
+  );
+}
+
+// Visitors on the demo would otherwise only see the finished example, so
+// they are pointed straight at a miniature that still needs a photo
+async function TryTheCoach({
+  miniatures,
+  userId,
+}: {
+  miniatures: { id: string; name: string; photos: unknown[] }[];
+  userId: string;
+}) {
+  const target = miniatures.find((miniature) => miniature.photos.length === 0);
+  if (!target) return null;
+  const remaining = await remainingAiToday(userId);
+
+  return (
+    <section
+      aria-labelledby="try-coach-heading"
+      className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border border-accent/40 bg-accent-soft px-6 py-5">
+      <div className="max-w-[60ch]">
+        <h2 id="try-coach-heading" className="text-lg font-bold">
+          Try the AI coach on your own painting
+        </h2>
+        <p className={`mt-1 text-sm ${mutedText}`}>
+          Upload a photo of any painted miniature to {target.name}. Claude scores the blending, shading, highlights,
+          details and basing, and suggests one thing to try next.{" "}
+          {remaining > 0 ?
+            `You have ${remaining} ${remaining === 1 ? "request" : "requests"} left today.`
+          : "Today's requests are used up, so try again tomorrow."}
+        </p>
+      </div>
+      <Link href={`/collection/${target.id}`} className={buttonPrimary}>
+        Upload a photo
+      </Link>
+    </section>
   );
 }
 
