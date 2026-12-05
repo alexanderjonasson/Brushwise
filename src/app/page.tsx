@@ -128,8 +128,12 @@ export default function Home() {
                 data-pin={i + 1}
                 aria-hidden="true"
                 style={{ ...stagger(i), left: `${pins[area.area].x}%`, top: `${pins[area.area].y}%` }}
-                className="pin absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-bg/85 text-sm font-bold text-ink ring-2 ring-ink/80 backdrop-blur-sm transition-[scale,background-color,color] duration-200">
+                className="pin absolute flex size-8 -translate-x-1/2 -translate-y-1/2 cursor-default items-center justify-center rounded-full bg-bg/85 text-sm font-bold text-ink ring-2 ring-ink/80 backdrop-blur-sm transition-[scale,background-color,color] duration-200">
                 {i + 1}
+                {/* What the pin is about, shown while it or its score is pointed at */}
+                <span className="pin-label pointer-events-none absolute top-1/2 left-full ml-2 -translate-y-1/2 rounded-md bg-bg/90 px-2 py-1 text-xs font-semibold whitespace-nowrap text-ink opacity-0 backdrop-blur-sm transition-opacity duration-200">
+                  {area.area} {area.score}/10
+                </span>
               </span>
             ))}
           </div>
