@@ -33,7 +33,7 @@ export async function Header() {
         </p>
       )}
       <header className="border-b border-line">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
+        <div className="mx-auto flex w-full max-w-6xl 2xl:max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
           <Link href="/" className={`flex items-center gap-2.5 rounded-sm ${focusRing}`}>
             <LogoMark />
             <span className="text-xl font-extrabold tracking-tight [font-stretch:115%]">Brushwise</span>

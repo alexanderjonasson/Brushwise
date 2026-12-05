@@ -58,6 +58,30 @@ body {
   font-family: var(--font-sans);
 }
 
+/* A cutting mat under everything: a centimetre grid with a heavier line
+   every five, the way the mat on a painting desk is printed. It fades
+   towards the middle, where the content sits, so it fills wide screens
+   without getting in the way of text. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 70% 90% at 50% 40%, transparent 35%, black 100%);
+}
+
 /* Headings are set wide and heavy, like the titles in a painting guide */
 h1,
 h2 {
