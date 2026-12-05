@@ -55,9 +55,17 @@ async function BacklogContent() {
               <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-surface-2">
                 {item.photoUrl ?
                   <Image src={item.photoUrl} alt={`Box of ${item.name}`} fill sizes="80px" className="object-cover" />
-                : <span className={`flex size-full items-center justify-center text-2xl ${mutedText}`} aria-hidden="true">
-                    📦
-                  </span>
+                : <svg
+                    viewBox="0 0 24 24"
+                    className={`size-full p-6 ${mutedText}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                    aria-hidden="true">
+                    <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" />
+                    <path d="m3 7.5 9 4.5 9-4.5M12 12v9" />
+                  </svg>
                 }
               </div>
               <div className="min-w-0 flex-1">
