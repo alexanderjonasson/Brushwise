@@ -91,7 +91,7 @@ export default function Home() {
 
   return (
     <main className="w-full">
-      <section className="critique mx-auto grid w-full max-w-5xl gap-x-12 gap-y-10 px-4 pt-12 pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <section className="critique mx-auto grid w-full max-w-6xl 2xl:max-w-7xl gap-x-12 gap-y-10 px-4 pt-12 pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <h1 style={stagger(0)} className="lift text-4xl leading-[1.02] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl">
           Paint better miniatures, one photo at a time
         </h1>
@@ -167,7 +167,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-5xl scroll-mt-8 px-4 pb-20">
+      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-6xl 2xl:max-w-7xl scroll-mt-8 px-4 pb-20">
         <div className="grid items-start gap-10 md:grid-cols-[1fr_1.6fr]">
           <div className="md:sticky md:top-8">
             <h2 id="feedback-heading" className="text-3xl font-extrabold tracking-tight">
@@ -186,7 +186,7 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="recipes-heading" className="bg-surface">
-        <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-20 md:grid-cols-[1fr_1.4fr] md:items-center">
+        <div className="mx-auto grid w-full max-w-6xl 2xl:max-w-7xl gap-10 px-4 py-20 md:grid-cols-[1fr_1.4fr] md:items-center">
           <div>
             <h2 id="recipes-heading" className="text-3xl font-extrabold tracking-tight">
               Recipes from the paints you own
@@ -213,7 +213,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="journey-heading" className="mx-auto w-full max-w-5xl px-4 py-20">
+      <section aria-labelledby="journey-heading" className="mx-auto w-full max-w-6xl 2xl:max-w-7xl px-4 py-20">
         <h2 id="journey-heading" className="max-w-[20ch] text-3xl font-extrabold tracking-tight">
           From the pile of shame to the shelf
         </h2>
@@ -235,7 +235,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-line">
-        <p className={`mx-auto w-full max-w-5xl px-4 py-6 text-sm ${mutedText}`}>
+        <p className={`mx-auto w-full max-w-6xl 2xl:max-w-7xl px-4 py-6 text-sm ${mutedText}`}>
           Built by Alexander Jonasson with Next.js, PostgreSQL and the Claude API.{" "}
           <a href="https://github.com/alexanderjonasson/Brushwise" className={link}>
             Source code on GitHub

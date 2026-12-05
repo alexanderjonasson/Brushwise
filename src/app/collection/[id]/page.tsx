@@ -147,7 +147,7 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
 
 export default function MiniaturePage({ params }: PageProps<"/collection/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-12">
+    <main className="mx-auto w-full max-w-6xl 2xl:max-w-7xl px-4 py-12">
       <Link href="/collection" className={`${link} text-sm`}>
         ← Back to collection
       </Link>
