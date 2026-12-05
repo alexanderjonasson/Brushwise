@@ -54,7 +54,7 @@ npm run dev               # http://localhost:3002
 
 No API key is needed locally: leave `AI_MODE="mock"`. Photo uploads need a Vercel Blob token.
 
-`npm test` runs the 67 unit tests, `npm run typecheck` and `npm run lint` the rest of what CI checks.
+`npm test` runs the unit tests (Vitest), `npm run typecheck` and `npm run lint` the rest of what CI checks.
 
 ## Notes
 
