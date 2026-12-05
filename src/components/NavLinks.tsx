@@ -11,7 +11,7 @@ const appLinks = [
   { href: "/recipes", label: "Recipes" },
 ];
 
-// The page you are on gets a bone rule under its link, which slides in
+// The page you are on gets an orange rule under its link, which slides in
 export function NavLinks() {
   const pathname = usePathname();
 

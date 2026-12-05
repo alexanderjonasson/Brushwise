@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
-/* Every colour comes from these tokens. The app is set on black primer,
-   like a miniature before the first coat: the photos and paint swatches
-   bring the colour. What you can press is bone, and links are gold, like
-   the two paints every painter owns. Text keeps WCAG AA contrast against
-   every surface. */
+/* Every colour comes from these tokens. The app is a neutral grey, like a
+   photo studio backdrop, so the paint in the photos and swatches is the
+   only colour that matters. What you can press is cadmium orange, a paint
+   that stands out against any miniature. Text keeps WCAG AA contrast
+   against every surface. */
 :root {
   color-scheme: dark;
 
-  --bg: #121110;
-  --surface: #1b1a18;
-  --surface-2: #252320;
-  --line: #2f2c28;
-  --line-strong: #4b4640;
-  --ink: #efe9df;
-  --muted: #a8a095;
+  --bg: #151618;
+  --surface: #1e2023;
+  --surface-2: #282b2f;
+  --line: #303338;
+  --line-strong: #4a4f56;
+  --ink: #eceeef;
+  --muted: #a3a8ae;
 
-  --accent: #e6d7b5;
-  --accent-hover: #f4ead3;
-  --on-accent: #1a160f;
-  --accent-soft: #29241a;
-  --accent-ink: #dcb767;
+  --accent: #f28b3b;
+  --accent-hover: #f7a25e;
+  --on-accent: #1d1105;
+  --accent-soft: #2f231a;
+  --accent-ink: #f6a566;
 
   --success: #8fd19a;
   --success-soft: #15291a;

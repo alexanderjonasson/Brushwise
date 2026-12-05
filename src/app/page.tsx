@@ -40,7 +40,7 @@ const exampleScheme = [
 });
 
 // The life of a miniature, and what Brushwise does at each stage. The colours
-// are the three drops in the logo, and bone for the finished model.
+// are the three drops in the logo, and orange for the finished model.
 const journey = [
   {
     title: "In the pile",
@@ -59,7 +59,7 @@ const journey = [
   },
   {
     title: "On the shelf",
-    color: "#e6d7b5",
+    color: "#f28b3b",
     text: "Every photo is kept, so you can scroll back through a model and see how far your painting has come.",
   },
 ];
