@@ -32,7 +32,7 @@ Next.js 16, TypeScript, PostgreSQL with Prisma, Better Auth, the Claude API with
 
 **Photos.** Phone photos are often 5–10 MB, more than a Vercel function accepts, so the browser shrinks them to WebP before upload. The server then checks the file's first bytes instead of trusting the file name, and deleting a miniature also deletes its files in Blob.
 
-**A demo you can't break for others.** Visitors upload photos, so a shared demo login would show the next visitor whatever the last one uploaded. Instead *Try it without an account* creates a fresh account with example data, and a daily cron job deletes demo accounts and their files after 24 hours. The demo starts with a real photo of a painted Be'lakor and the feedback it got. That file ships in `public/`, so deleting it and the cron job only ever pass Blob addresses to Blob's `del()`.
+**A demo you can't break for others.** Visitors upload photos, so a shared demo login would show the next visitor whatever the last one uploaded. Instead *Try it without an account* creates a fresh account with example data, and a daily cron job deletes demo accounts and their files after 24 hours. The demo starts with a real photo of a painted Be'lakor and the feedback it got. That file ships in `public/`, so deleting it and the cron job only ever pass Blob addresses to Blob's `del()`. Above the collection the demo invites you to upload a photo of your own painting and shows how many of today's AI requests are left, so the live AI is one click away.
 
 **Free to develop.** With `AI_MODE=mock` (the default) every AI feature returns a realistic example answer, so development and tests never cost anything. The interface marks example answers clearly.
 
@@ -55,6 +55,8 @@ npm run dev               # http://localhost:3002
 No API key is needed locally: leave `AI_MODE="mock"`. Photo uploads need a Vercel Blob token.
 
 `npm test` runs the unit tests (Vitest), `npm run typecheck` and `npm run lint` the rest of what CI checks.
+
+`npm run test:e2e` builds the app and runs the Playwright tests against it, in a separate `brushwise_test` database on the same Postgres server, so your own data is never touched. They sign up, add a miniature and change its status, check that one user can't open another user's miniature, walk through the demo and run axe on the start page and the collection. They always use the mock AI, whatever `.env` says. CI runs them on every pull request.
 
 ## Notes
 

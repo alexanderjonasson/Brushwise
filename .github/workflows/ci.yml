@@ -38,3 +38,62 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+  e2e:
+    name: End-to-end and accessibility tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # A throwaway PostgreSQL database that only exists while the job runs
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: brushwise
+          POSTGRES_PASSWORD: brushwise
+          POSTGRES_DB: brushwise_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U brushwise -d brushwise_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://brushwise:brushwise@localhost:5432/brushwise_test
+      DATABASE_URL: postgresql://brushwise:brushwise@localhost:5432/brushwise_test
+      AI_MODE: mock
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A new random secret for every run, so no real secret is needed
+      - name: Create auth secret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Install Playwright browser
+        timeout-minutes: 5
+        run: npx playwright install --with-deps chromium
+
+      # Builds the app, starts it and runs the Playwright tests against it
+      - name: End-to-end tests
+        timeout-minutes: 10
+        run: npm run test:e2e
+
+      # Screenshots and traces of failed tests, to see what went wrong
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

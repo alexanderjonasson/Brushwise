@@ -24,13 +24,13 @@ export async function Header() {
   return (
     <>
       {isDemo && (
-        <p className="border-b border-line bg-accent-soft px-4 py-2 text-center text-sm">
+        <aside aria-label="Demo account" className="border-b border-line bg-accent-soft px-4 py-2 text-center text-sm">
           This is a demo account with example data, deleted after 24 hours.{" "}
           <Link href="/sign-up" className={`rounded-sm font-semibold text-accent-ink underline underline-offset-4 ${focusRing}`}>
             Create your own account
           </Link>{" "}
           to keep your work.
-        </p>
+        </aside>
       )}
       <header className="border-b border-line">
         <div className="mx-auto flex w-full max-w-6xl 2xl:max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
