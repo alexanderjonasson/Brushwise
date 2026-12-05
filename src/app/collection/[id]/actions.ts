@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { getPaintingFeedback } from "@/lib/ai";
 import { requireUser } from "@/lib/dal";
 import { LIMIT_REACHED, reserveAiRequest } from "@/lib/ai-usage";
-import { checkPhoto, photoPathname } from "@/lib/photos";
+import { blobFiles, checkPhoto, photoPathname } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 
 export type PhotoFormState = { status: "error"; error: string } | { status: "success" } | null;
@@ -80,7 +80,8 @@ export async function deletePhoto(formData: FormData) {
   }
 
   // The file first: if that fails, the row is still there and the user can try again
-  await del(photo.url);
+  const [file] = blobFiles([photo.url]);
+  if (file) await del(file);
   await prisma.photo.delete({ where: { id: photo.id } });
 
   refresh();

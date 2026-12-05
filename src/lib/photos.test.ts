@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PHOTO_BYTES, checkPhoto, detectPhotoType, photoPathname } from "./photos";
+import { MAX_PHOTO_BYTES, blobFiles, checkPhoto, detectPhotoType, photoPathname } from "./photos";
 
 // The first bytes of each format, padded with zeros to look like a real file
 const pad = (bytes: number[]) => new Uint8Array([...bytes, ...new Array(16).fill(0)]);
@@ -59,5 +59,12 @@ describe("photoPathname", () => {
   it("groups photos by miniature with the right extension", () => {
     expect(photoPathname("abc123", "image/webp")).toBe("miniatures/abc123/photo.webp");
     expect(photoPathname("abc123", "image/jpeg")).toBe("miniatures/abc123/photo.jpg");
+  });
+});
+
+describe("blobFiles", () => {
+  it("keeps Blob addresses and drops files that ship with the app", () => {
+    const blob = "https://abc.public.blob.vercel-storage.com/miniatures/1/photo-x.jpg";
+    expect(blobFiles([blob, "/demo/belakor.jpg"])).toEqual([blob]);
   });
 });

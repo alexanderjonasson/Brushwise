@@ -46,6 +46,12 @@ export function checkPhoto(file: { size: number; bytes: Uint8Array }): PhotoChec
   return { success: true, type };
 }
 
+// The demo photo ships with the app in /public. Only files in Blob may be
+// passed to del(), which throws on any other address.
+export function blobFiles(urls: string[]): string[] {
+  return urls.filter((url) => url.startsWith("https://"));
+}
+
 // Where the file is stored in Blob. Grouped by miniature; Blob adds a random
 // suffix so the address can't be guessed and two uploads never collide.
 export function photoPathname(miniatureId: string, type: PhotoType): string {

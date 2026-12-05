@@ -101,8 +101,26 @@ export async function startDemo(): Promise<AuthFormState> {
     await tx.backlogItem.createMany({
       data: demoData.backlog.map((item) => ({ ...item, userId: user.id })),
     });
-    for (const { hasRecipe, ...miniature } of demoData.miniatures) {
+    for (const { hasRecipe, photo, ...miniature } of demoData.miniatures) {
       const created = await tx.miniature.create({ data: { ...miniature, userId: user.id } });
+
+      if (photo) {
+        const { feedback, ...file } = photo;
+        await tx.photo.create({
+          data: {
+            ...file,
+            miniatureId: created.id,
+            feedback: {
+              create: {
+                ...feedback,
+                areas: [...feedback.areas],
+                nextSteps: [...feedback.nextSteps],
+                userId: user.id,
+              },
+            },
+          },
+        });
+      }
       if (!hasRecipe) continue;
 
       const { steps, mixes, ...recipe } = demoData.recipe;
