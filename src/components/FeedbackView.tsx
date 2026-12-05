@@ -13,14 +13,14 @@ type StoredFeedback = {
 // answer, so the page never renders something it doesn't understand.
 const storedParts = feedbackSchema.pick({ areas: true, nextSteps: true });
 
-function scoreColor(score: number) {
+export function scoreColor(score: number) {
   if (score >= 8) return { text: "text-success", fill: "bg-success" };
   if (score >= 5) return { text: "text-warning", fill: "bg-warning" };
   return { text: "text-danger", fill: "bg-danger" };
 }
 
 // Ten marks with the score filled in. Decorative: the number is next to it.
-function ScoreMarks({ score }: { score: number }) {
+export function ScoreMarks({ score }: { score: number }) {
   const { fill } = scoreColor(score);
   return (
     <span aria-hidden="true" className="marks flex gap-0.5">

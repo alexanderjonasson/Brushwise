@@ -1,13 +1,13 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DemoButton } from "@/components/DemoButton";
-import { FeedbackView } from "@/components/FeedbackView";
+import { FeedbackView, ScoreMarks, scoreColor } from "@/components/FeedbackView";
 import { PaintSwatch } from "@/components/PaintSwatch";
 import { getSession } from "@/lib/dal";
 import { exampleFeedback } from "@/lib/example-feedback";
 import { getPaint } from "@/lib/paints";
-import belakor from "@/assets/belakor.jpg";
 import { button, card, link, mutedText, stagger } from "@/lib/ui";
 
 // The first areas of the real answer are enough to show what feedback looks like
@@ -16,6 +16,17 @@ const feedbackPreview = {
   areas: exampleFeedback.areas.slice(0, 3),
   nextSteps: exampleFeedback.nextSteps.slice(0, 2),
 };
+
+// Where on the photo each area of the feedback is about, in percent
+const pins: Record<string, { x: number; y: number }> = {
+  Blending: { x: 25, y: 27 },
+  Highlights: { x: 45, y: 38 },
+  Shading: { x: 50, y: 60 },
+  Details: { x: 66, y: 29 },
+  Basing: { x: 38, y: 84 },
+};
+
+const critique = exampleFeedback.areas.filter((area) => area.area in pins);
 
 // A classic blue armour scheme, with real paints from the catalogue
 const exampleScheme = [
@@ -28,26 +39,29 @@ const exampleScheme = [
   return paint ? [{ stage, paint }] : [];
 });
 
-const steps = [
+// The life of a miniature, and what Brushwise does at each stage. The colours
+// are the three drops in the logo, and bone for the finished model.
+const journey = [
   {
-    title: "Add your miniatures",
-    text: "Search Warhammer, Middle-earth, Star Wars and D&D miniatures, and Brushwise fills in the faction. Track each one from unpainted to done.",
+    title: "In the pile",
+    color: "#0d407f",
+    text: "Photograph a box and AI reads the kit and how many models it holds. It waits in your pile of shame until you start one.",
   },
   {
-    title: "Photograph your work",
-    text: "Upload a photo from your phone. It's shrunk in the browser first, so even large photos upload fast.",
+    title: "On the desk",
+    color: "#9a1115",
+    text: "Started models move to your collection. Ask for a scheme and get it step by step with the paints on your rack, in Citadel, Vallejo or Army Painter.",
   },
   {
-    title: "Get feedback",
-    text: "Claude scores your basecoat, shading, highlights and more, with a concrete tip for each.",
+    title: "Under the lamp",
+    color: "#c39e5a",
+    text: "Photograph your work. Claude scores each part of the paint job and gives you one thing to try on the next model.",
   },
-];
-
-const more = [
-  ["Your pile of shame, tamed", "Photograph a box and AI reads what's in it and how many models. Start one, and it moves to your collection."],
-  ["Citadel, Vallejo or Army Painter", "Switch any recipe to the brand you prefer and see the closest match for every step."],
-  ["Progress over time", "Every photo of a miniature is kept, so you can see how your painting improves."],
-  ["Your whole collection", "See at a glance how many miniatures are unpainted, in progress and done."],
+  {
+    title: "On the shelf",
+    color: "#e6d7b5",
+    text: "Every photo is kept, so you can scroll back through a model and see how far your painting has come.",
+  },
 ];
 
 // Reads the session cookie, so it renders per request inside <Suspense>
@@ -66,21 +80,23 @@ async function HeroActions() {
     <>
       <DemoButton primary />
       <Link href="/sign-up" className={button("secondary", "lg")}>
-        Create a free account
+        Create an account
       </Link>
     </>
   );
 }
 
 export default function Home() {
+  const overall = scoreColor(exampleFeedback.overallScore);
+
   return (
     <main className="w-full">
-      <section className="mx-auto grid w-full max-w-5xl items-start gap-12 px-4 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1fr_30rem]">
-        <div className="lg:pt-6">
-          <h1 style={stagger(0)} className="lift text-4xl leading-[1.05] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl">
-            Paint better miniatures, one photo at a time
-          </h1>
-          <p style={stagger(1)} className={`lift mt-6 max-w-[46ch] text-lg leading-relaxed ${mutedText}`}>
+      <section className="critique mx-auto grid w-full max-w-5xl gap-x-12 gap-y-10 px-4 pt-12 pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <h1 style={stagger(0)} className="lift text-4xl leading-[1.02] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl">
+          Paint better miniatures, one photo at a time
+        </h1>
+        <div className="lg:self-end">
+          <p style={stagger(1)} className={`lift max-w-[44ch] text-lg leading-relaxed ${mutedText}`}>
             Brushwise keeps track of your collection and gives you honest,
             practical feedback on every paint job, so you always know what to
             practise next.
@@ -90,41 +106,77 @@ export default function Home() {
               <HeroActions />
             </Suspense>
           </div>
-          <p style={stagger(3)} className={`lift mt-3 text-sm ${mutedText}`}>The demo opens with example miniatures, paints and a recipe.</p>
+          <p style={stagger(3)} className={`lift mt-3 text-sm ${mutedText}`}>
+            The demo opens with example miniatures, paints and a recipe.
+          </p>
         </div>
 
-        <figure>
-          <div className="unveil relative overflow-hidden rounded-lg">
+        <figure className="lg:mt-6">
+          <div className="unveil relative overflow-hidden rounded-xl">
             <Image
-              src={belakor}
+              src="/demo/belakor.jpg"
+              width={1000}
+              height={902}
               alt="A painted Be'lakor miniature with blue-grey skin, red and purple wings and a blue flame sword, on a lava base"
               priority
-              sizes="(min-width: 1024px) 30rem, 100vw"
-              className="aspect-[5/4] w-full object-cover"
+              sizes="(min-width: 1024px) 34rem, 100vw"
+              className="w-full"
             />
-            <p style={stagger(12)} className="lift absolute bottom-3 left-3 rounded-md bg-bg/85 px-3 py-2 leading-none backdrop-blur">
-              <span className="text-2xl font-bold text-success tabular-nums">{exampleFeedback.overallScore}</span>
-              <span className={`text-sm ${mutedText}`}> / 10 from the AI coach</span>
-            </p>
+            {critique.map((area, i) => (
+              <span
+                key={area.area}
+                data-pin={i + 1}
+                aria-hidden="true"
+                style={{ ...stagger(i), left: `${pins[area.area].x}%`, top: `${pins[area.area].y}%` }}
+                className="pin absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-bg/85 text-sm font-bold text-ink ring-2 ring-ink/80 backdrop-blur-sm transition-[scale,background-color,color] duration-200">
+                {i + 1}
+              </span>
+            ))}
           </div>
-          <figcaption style={stagger(10)} className={`lift mt-3 text-sm ${mutedText}`}>
-            A painted Be&apos;lakor, scored by Brushwise.{" "}
-            <a href="#feedback-heading" className={link}>
-              Read the feedback
-            </a>
+          <figcaption className={`mt-3 text-sm ${mutedText}`}>
+            My Be&apos;lakor, and what the coach said about it.
           </figcaption>
         </figure>
+
+        <div className="lg:mt-6 lg:self-center">
+          <p className="flex items-baseline gap-3 border-b border-line pb-4">
+            <span
+              aria-hidden="true"
+              style={{ "--score": exampleFeedback.overallScore } as CSSProperties}
+              className={`count text-5xl font-extrabold tabular-nums ${overall.text}`}
+            />
+            <span className="sr-only">{exampleFeedback.overallScore}</span>
+            <span className={mutedText}>out of 10 overall</span>
+          </p>
+          <ol aria-label="Scores for each part of the paint job" className="divide-y divide-line">
+            {critique.map((area, i) => (
+              <li
+                key={area.area}
+                data-area={i + 1}
+                className="flex cursor-default items-center gap-4 py-2.5">
+                <span className={`w-5 text-sm tabular-nums ${mutedText}`}>{i + 1}</span>
+                <span className="flex-1 font-semibold">{area.area}</span>
+                <ScoreMarks score={area.score} />
+                <span className={`w-6 text-right font-semibold tabular-nums ${scoreColor(area.score).text}`}>{area.score}</span>
+              </li>
+            ))}
+          </ol>
+          <a href="#feedback-heading" className={`mt-4 inline-block text-sm ${link}`}>
+            Read what it wrote
+          </a>
+        </div>
       </section>
 
-      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-5xl scroll-mt-8 px-4 pb-16">
+      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-5xl scroll-mt-8 px-4 pb-20">
         <div className="grid items-start gap-10 md:grid-cols-[1fr_1.6fr]">
           <div className="md:sticky md:top-8">
-            <h2 id="feedback-heading" className="text-2xl font-extrabold tracking-tight">
-              The feedback on that photo
+            <h2 id="feedback-heading" className="text-3xl font-extrabold tracking-tight">
+              Feedback a painter can use
             </h2>
             <p className={`mt-3 leading-relaxed ${mutedText}`}>
-              Every area gets a score, what works, and one thing to try next time. This is the real
-              answer, cut short after three areas.
+              Not &ldquo;looks great&rdquo;. Every area gets a score, what
+              works, and one concrete thing to try next time. This is the real
+              answer for the photo above, cut short after three areas.
             </p>
           </div>
           <div className={`reveal ${card}`}>
@@ -133,10 +185,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="recipes-heading" className="border-y border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-16 md:grid-cols-[1fr_1.4fr] md:items-center">
+      <section aria-labelledby="recipes-heading" className="bg-surface">
+        <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-20 md:grid-cols-[1fr_1.4fr] md:items-center">
           <div>
-            <h2 id="recipes-heading" className="text-2xl font-extrabold tracking-tight">
+            <h2 id="recipes-heading" className="text-3xl font-extrabold tracking-tight">
               Recipes from the paints you own
             </h2>
             <p className={`mt-3 leading-relaxed ${mutedText}`}>
@@ -161,30 +213,25 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="how-heading" className="mx-auto w-full max-w-5xl px-4 py-16">
-        <h2 id="how-heading" className="text-2xl font-extrabold tracking-tight">
-          How it works
+      <section aria-labelledby="journey-heading" className="mx-auto w-full max-w-5xl px-4 py-20">
+        <h2 id="journey-heading" className="max-w-[20ch] text-3xl font-extrabold tracking-tight">
+          From the pile of shame to the shelf
         </h2>
-        <ol className="mt-8 grid gap-8 sm:grid-cols-3">
-          {steps.map((step, index) => (
-            <li key={step.title} className="reveal border-t-2 border-ink pt-4">
-              <h3 className="font-semibold">
-                <span className="mr-2 tabular-nums text-accent-ink">{index + 1}.</span>
-                {step.title}
-              </h3>
-              <p className={`mt-2 leading-relaxed ${mutedText}`}>{step.text}</p>
+        <ol className="journey relative mt-12 grid gap-10 pl-8 sm:grid-cols-4 sm:gap-8 sm:pl-0">
+          {/* The track the model travels along, drawn as you scroll */}
+          <span aria-hidden="true" className="track absolute top-0 bottom-0 left-[7px] w-0.5 bg-line-strong sm:top-[7px] sm:right-0 sm:bottom-auto sm:left-0 sm:h-0.5 sm:w-auto" />
+          {journey.map((stage, i) => (
+            <li key={stage.title} style={stagger(i)} className="relative sm:pt-10">
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: stage.color }}
+                className="stop absolute top-1 -left-8 size-4 rounded-full ring-4 ring-bg sm:top-0 sm:left-0"
+              />
+              <h3 className="text-lg font-bold">{stage.title}</h3>
+              <p className={`mt-2 leading-relaxed ${mutedText}`}>{stage.text}</p>
             </li>
           ))}
         </ol>
-
-        <dl className="mt-16 grid gap-x-12 gap-y-6 sm:grid-cols-2">
-          {more.map(([term, text]) => (
-            <div key={term} className="reveal">
-              <dt className="font-semibold">{term}</dt>
-              <dd className={`mt-1 leading-relaxed ${mutedText}`}>{text}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <footer className="border-t border-line">

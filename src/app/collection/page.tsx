@@ -41,7 +41,7 @@ async function CollectionContent() {
           {/* Done first, then in progress, so the bar fills up from the left */}
           <div
             aria-hidden="true"
-            className="flex h-2 overflow-hidden rounded-full bg-line"
+            className="bar-fill flex h-1.5 overflow-hidden rounded-full bg-line"
           >
             <span
               className="bg-success"
@@ -73,7 +73,7 @@ async function CollectionContent() {
             Miniatures
           </h2>
           {miniatures.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-line-strong px-6 py-12 text-center">
+            <div className="rounded-xl bg-surface px-6 py-12 text-center">
               <p className="font-medium">No miniatures yet</p>
               <p className={`mt-1 text-sm ${mutedText}`}>
                 Add your first one. The ones still on the sprue count too.
@@ -86,7 +86,7 @@ async function CollectionContent() {
                 return (
                   <li key={miniature.id} style={stagger(i)} className="lift group relative">
                     <div
-                      className={`relative aspect-[4/5] overflow-hidden rounded-md ${photo ? "bg-surface" : "border border-dashed border-line-strong"}`}
+                      className="relative aspect-[4/5] overflow-hidden rounded-lg bg-surface"
                     >
                       {photo ? (
                         <Image
@@ -104,7 +104,7 @@ async function CollectionContent() {
                             <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
                             <circle cx="12" cy="12.5" r="3.25" />
                           </svg>
-                          No photo yet
+                          Add a photo
                         </div>
                       )}
                     </div>

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PaintSwatch } from "@/components/PaintSwatch";
 import { RecipeForm } from "@/components/RecipeForm";
 import { remainingAiToday } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
-import { card, link, mutedText } from "@/lib/ui";
+import { recipePalette } from "@/lib/recipes";
+import { card, focusRing, mutedText, stagger } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Recipes" };
 
@@ -19,7 +21,7 @@ async function RecipesContent({ searchParams }: { searchParams: PageProps<"/reci
     prisma.recipe.findMany({
       where: { userId: session.user.id },
       orderBy: { createdAt: "desc" },
-      select: { id: true, title: true, subject: true, createdAt: true },
+      select: { id: true, title: true, subject: true, createdAt: true, steps: true },
     }),
     prisma.userPaint.count({ where: { userId: session.user.id } }),
     remainingAiToday(session.user.id),
@@ -49,15 +51,26 @@ async function RecipesContent({ searchParams }: { searchParams: PageProps<"/reci
             Name a miniature above and get a step-by-step scheme.
           </p>
         </div>
-      : <ul className="mt-4 space-y-3">
-          {recipes.map((recipe) => (
-            <li key={recipe.id} className={`${card} p-4`}>
-              <Link href={`/recipes/${recipe.id}`} className={`${link} font-semibold`}>
-                {recipe.title}
-              </Link>
-              <p className={`text-sm ${mutedText}`}>
-                {recipe.subject}, {dateFormat.format(recipe.createdAt)}
-              </p>
+      : <ul className="mt-4 divide-y divide-line border-y border-line">
+          {recipes.map((recipe, i) => (
+            <li key={recipe.id} style={stagger(i)} className="lift group relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+              <div>
+                <h3 className="font-semibold group-hover:text-accent-ink">
+                  {/* The link covers the whole row */}
+                  <Link href={`/recipes/${recipe.id}`} className={`rounded-sm after:absolute after:inset-0 ${focusRing}`}>
+                    {recipe.title}
+                  </Link>
+                </h3>
+                <p className={`text-sm ${mutedText}`}>
+                  {recipe.subject}, {dateFormat.format(recipe.createdAt)}
+                </p>
+              </div>
+              {/* The paints in the order they are used, overlapping like pots on a shelf */}
+              <span className="flex -space-x-1.5">
+                {recipePalette(recipe.steps).map((paint) => (
+                  <PaintSwatch key={paint.id} paint={paint} />
+                ))}
+              </span>
             </li>
           ))}
         </ul>

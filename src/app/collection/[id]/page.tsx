@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/dal";
 import { remainingAiToday } from "@/lib/ai-usage";
 import { DAILY_AI_LIMIT } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
-import { button, buttonSecondary, card, link, mutedText } from "@/lib/ui";
+import { button, buttonSecondary, card, link, mutedText, stagger } from "@/lib/ui";
 import { deleteMiniature } from "../actions";
 import { deletePhoto } from "./actions";
 
@@ -77,12 +77,8 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
         Get a painting recipe for this miniature
       </Link>
 
-      <div className="mt-8">
-        <UploadPhotoForm miniatureId={miniature.id} />
-      </div>
-
-      <div className="mt-10 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-semibold">
+      <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+        <h2 className="text-xl font-bold">
           Photos <span className={`font-normal ${mutedText}`}>({miniature.photos.length})</span>
         </h2>
         <p className={`text-sm ${mutedText}`}>
@@ -91,70 +87,67 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
       </div>
 
       {miniature.photos.length === 0 ?
-        <div className={`${card} mt-4 text-center`}>
-          <p className="font-medium">No photos yet</p>
-          <p className={`mt-1 text-sm ${mutedText}`}>
-            Upload a photo to track your progress and get AI feedback on your painting.
-          </p>
-        </div>
-      : <ul className="mt-4 space-y-6">
+        <p className={`mt-6 ${mutedText}`}>
+          No photos yet. Upload one to track your progress and get AI feedback on your painting.
+        </p>
+      : <ul className="divide-y divide-line">
           {miniature.photos.map((photo, index) => (
-            <li key={photo.id} className={`${card} overflow-hidden p-0`}>
-              <div className="grid sm:grid-cols-2">
-                <div>
-                  <div className="relative aspect-square bg-surface-2">
-                    <Image
-                      src={photo.url}
-                      alt={`Photo ${miniature.photos.length - index} of ${miniature.name}`}
-                      fill
-                      sizes="(min-width: 640px) 380px, 100vw"
-                      className="object-contain"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-3 p-3">
-                    <p className={`text-sm ${mutedText}`}>
-                      {dateFormat.format(photo.createdAt)}
-                    </p>
-                    <form action={deletePhoto}>
-                      <input type="hidden" name="id" value={photo.id} />
-                      <button
-                        type="submit"
-                        className={button("danger", "sm")}>
-                        Delete photo
-                      </button>
-                    </form>
-                  </div>
+            <li
+              key={photo.id}
+              style={stagger(index)}
+              className="lift grid gap-8 py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-12">
+              {/* The photo stays in view while you read the feedback beside it */}
+              <div className="md:sticky md:top-8 md:self-start">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-surface">
+                  <Image
+                    src={photo.url}
+                    alt={`Photo ${miniature.photos.length - index} of ${miniature.name}`}
+                    fill
+                    sizes="(min-width: 1024px) 440px, (min-width: 768px) 45vw, 100vw"
+                    className="object-contain"
+                  />
                 </div>
-
-                <div className="border-t border-line p-4 sm:border-t-0 sm:border-l">
-                  {photo.feedback ?
-                    <FeedbackView feedback={photo.feedback} />
-                  : <div className="flex h-full flex-col justify-center gap-3">
-                      <p className={`text-sm ${mutedText}`}>
-                        Let AI look at this photo and score your basecoat, shading, highlights
-                        and more, with a tip for each.
-                      </p>
-                      {remaining > 0 ?
-                        <RequestFeedbackButton photoId={photo.id} />
-                      : <p className={`text-sm ${mutedText}`}>
-                          You&apos;ve used all your AI feedback for today.
-                        </p>
-                      }
-                    </div>
-                  }
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <p className={`text-sm ${mutedText}`}>{dateFormat.format(photo.createdAt)}</p>
+                  <form action={deletePhoto}>
+                    <input type="hidden" name="id" value={photo.id} />
+                    <button type="submit" className={button("quiet", "sm")}>
+                      Delete photo
+                    </button>
+                  </form>
                 </div>
               </div>
+
+              {photo.feedback ?
+                <FeedbackView feedback={photo.feedback} />
+              : <div className={`${card} flex flex-col justify-center gap-3 self-start`}>
+                  <p className={mutedText}>
+                    Let AI look at this photo and score your basecoat, shading, highlights
+                    and more, with a tip for each.
+                  </p>
+                  {remaining > 0 ?
+                    <RequestFeedbackButton photoId={photo.id} />
+                  : <p className={`text-sm ${mutedText}`}>
+                      You&apos;ve used all your AI feedback for today.
+                    </p>
+                  }
+                </div>
+              }
             </li>
           ))}
         </ul>
       }
+
+      <div className="mt-10 max-w-xl">
+        <UploadPhotoForm miniatureId={miniature.id} />
+      </div>
     </>
   );
 }
 
 export default function MiniaturePage({ params }: PageProps<"/collection/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12">
+    <main className="mx-auto w-full max-w-5xl px-4 py-12">
       <Link href="/collection" className={`${link} text-sm`}>
         ← Back to collection
       </Link>

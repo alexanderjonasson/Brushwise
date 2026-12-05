@@ -34,12 +34,13 @@ export const buttonSecondary = button("secondary");
 
 export const link = `rounded-sm font-medium text-accent-ink underline decoration-accent-ink/30 underline-offset-4 hover:decoration-accent-ink ${focusRing}`;
 
-export const input = `w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted ${focusRing}`;
+// Fields are dark wells, set into the panel they sit on
+export const input = `w-full rounded-md border border-line-strong bg-bg px-3 py-2 text-sm text-ink placeholder:text-muted ${focusRing}`;
 
 export const label = "mb-1 block text-sm font-medium";
 
-// A bordered panel. No shadow: the border separates it from the page.
-export const card = "rounded-lg border border-line bg-surface p-6";
+// A panel one step lighter than the page. No border or shadow: the tone is enough.
+export const card = "rounded-xl bg-surface p-6";
 
 export const mutedText = "text-muted";
 

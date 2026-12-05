@@ -25,16 +25,13 @@ async function BacklogContent() {
 
   return (
     <>
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:max-w-md">
-        <div className={`${card} p-4`}>
-          <dt className={`text-sm ${mutedText}`}>Models waiting</dt>
-          <dd className="mt-1 text-2xl font-semibold">{totalModels}</dd>
-        </div>
-        <div className={`${card} p-4`}>
-          <dt className={`text-sm ${mutedText}`}>Boxes</dt>
-          <dd className="mt-1 text-2xl font-semibold">{items.length}</dd>
-        </div>
-      </dl>
+      {items.length > 0 && (
+        <p className="mt-6 text-lg">
+          <strong className="font-bold tabular-nums">{totalModels}</strong> {totalModels === 1 ? "model" : "models"} in{" "}
+          <strong className="font-bold tabular-nums">{items.length}</strong> {items.length === 1 ? "box" : "boxes"}, still
+          waiting for a brush.
+        </p>
+      )}
 
       <div className="mt-8">
         <BacklogForm aiLeft={aiLeft} />
