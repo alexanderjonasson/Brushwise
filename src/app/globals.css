@@ -296,19 +296,35 @@ h2 {
   }
 }
 
-/* Pointing at a score in the list on the start page lights up its pin on
-   the photo. Five areas, so five rules instead of any script. */
-.critique:has([data-area="1"]:hover) [data-pin="1"],
-.critique:has([data-area="2"]:hover) [data-pin="2"],
-.critique:has([data-area="3"]:hover) [data-pin="3"],
-.critique:has([data-area="4"]:hover) [data-pin="4"],
-.critique:has([data-area="5"]:hover) [data-pin="5"] {
+/* Pointing at a score in the list, or at its pin on the photo, lights up
+   both and names the area beside the pin. Five areas, so five rules
+   instead of any script. */
+.critique:has([data-area="1"]:hover, [data-pin="1"]:hover) [data-pin="1"],
+.critique:has([data-area="2"]:hover, [data-pin="2"]:hover) [data-pin="2"],
+.critique:has([data-area="3"]:hover, [data-pin="3"]:hover) [data-pin="3"],
+.critique:has([data-area="4"]:hover, [data-pin="4"]:hover) [data-pin="4"],
+.critique:has([data-area="5"]:hover, [data-pin="5"]:hover) [data-pin="5"] {
   scale: 1.3;
   background-color: var(--accent);
   color: var(--on-accent);
 }
 
-.critique [data-area]:hover {
+.critique:has([data-area="1"]:hover, [data-pin="1"]:hover) [data-pin="1"] .pin-label,
+.critique:has([data-area="2"]:hover, [data-pin="2"]:hover) [data-pin="2"] .pin-label,
+.critique:has([data-area="3"]:hover, [data-pin="3"]:hover) [data-pin="3"] .pin-label,
+.critique:has([data-area="4"]:hover, [data-pin="4"]:hover) [data-pin="4"] .pin-label,
+.critique:has([data-area="5"]:hover, [data-pin="5"]:hover) [data-pin="5"] .pin-label {
+  opacity: 1;
+  /* Undoes the pin's scale, so the label keeps its size */
+  scale: calc(1 / 1.3);
+  transform-origin: left center;
+}
+
+.critique:has([data-area="1"]:hover, [data-pin="1"]:hover) [data-area="1"],
+.critique:has([data-area="2"]:hover, [data-pin="2"]:hover) [data-area="2"],
+.critique:has([data-area="3"]:hover, [data-pin="3"]:hover) [data-area="3"],
+.critique:has([data-area="4"]:hover, [data-pin="4"]:hover) [data-area="4"],
+.critique:has([data-area="5"]:hover, [data-pin="5"]:hover) [data-area="5"] {
   color: var(--accent);
 }
 
