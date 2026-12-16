@@ -7,6 +7,7 @@ import { z } from "zod";
 import { randomBytes, randomUUID } from "node:crypto";
 import { auth } from "@/lib/auth";
 import { demoData, demoEmail } from "@/lib/demo";
+import { ACCOUNTS_PER_IP_PER_HOUR, clientIp } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
 
 // Typed values go back on error so the form can show them again (never the password)
@@ -26,6 +27,25 @@ const signInSchema = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
+const TOO_MANY_ACCOUNTS = "Too many new accounts from your network. Try again in an hour.";
+
+// Server Actions call auth.api directly, which skips Better Auth's rate
+// limiter, so new accounts from one address are counted here.
+// shortcut: count-then-insert, so two requests at once can both pass the last
+// place; upgrade to the reserve-then-count pattern in ai-usage.ts if abused.
+async function allowNewAccount(): Promise<boolean> {
+  const ip = clientIp(await headers());
+  if (!ip) return true; // No address outside Vercel, e.g. local development
+
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  await prisma.accountCreation.deleteMany({ where: { createdAt: { lt: hourAgo } } });
+  if ((await prisma.accountCreation.count({ where: { ip } })) >= ACCOUNTS_PER_IP_PER_HOUR) {
+    return false;
+  }
+  await prisma.accountCreation.create({ data: { ip } });
+  return true;
+}
+
 export async function signUp(
   _prevState: AuthFormState,
   formData: FormData,
@@ -39,6 +59,9 @@ export async function signUp(
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message, name: raw.name, email: raw.email };
+  }
+  if (!(await allowNewAccount())) {
+    return { error: TOO_MANY_ACCOUNTS, name: raw.name, email: raw.email };
   }
 
   try {
@@ -85,6 +108,8 @@ export async function signIn(
 // in. The password is random and never shown: the account only lives as long
 // as the session cookie, and is deleted after a day anyway.
 export async function startDemo(): Promise<AuthFormState> {
+  if (!(await allowNewAccount())) return { error: TOO_MANY_ACCOUNTS };
+
   const { user } = await auth.api.signUpEmail({
     body: {
       name: "Demo painter",

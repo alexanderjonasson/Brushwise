@@ -18,3 +18,12 @@ export function remainingRequests(usedToday: number, limit = DAILY_AI_LIMIT): nu
 export function isWithinLimit(countIncludingThis: number, limit = DAILY_AI_LIMIT): boolean {
   return countIncludingThis <= limit;
 }
+
+// New accounts (sign-ups and demos together) from one address per hour
+export const ACCOUNTS_PER_IP_PER_HOUR = 5;
+
+// Vercel replaces any x-forwarded-for the client sends with the client's own
+// address, so the first entry can be trusted there. Null outside Vercel.
+export function clientIp(headers: Headers): string | null {
+  return headers.get("x-forwarded-for")?.split(",")[0].trim() || null;
+}

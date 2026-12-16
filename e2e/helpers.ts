@@ -8,7 +8,7 @@ export async function resetDatabase() {
   await client.connect();
   try {
     await client.query(
-      `TRUNCATE "Feedback", "Photo", "Miniature", "AiRequest", "UserPaint", "Recipe", "BacklogItem", "session", "account", "verification", "user" CASCADE`,
+      `TRUNCATE "Feedback", "Photo", "Miniature", "AiRequest", "UserPaint", "Recipe", "BacklogItem", "session", "account", "verification", "user", "AccountCreation" CASCADE`,
     );
   } finally {
     await client.end();
