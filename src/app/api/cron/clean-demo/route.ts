@@ -1,7 +1,7 @@
-import { del } from "@vercel/blob";
+import { del, list } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { DEMO_EMAIL_DOMAIN, demoExpiryCutoff } from "@/lib/demo";
-import { blobFiles } from "@/lib/photos";
+import { blobFiles, scanPhotoPrefix, unusedScanPhotos } from "@/lib/photos";
 
 // Called once a day by Vercel Cron (see vercel.json). Vercel sends
 // CRON_SECRET as a bearer token, so nobody else can trigger it.
@@ -37,5 +37,30 @@ export async function GET(request: Request) {
     where: { id: { in: expired.map((user) => user.id) } },
   });
 
-  return Response.json({ deletedUsers: count, deletedFiles: files.length });
+  const unusedScans = await deleteUnusedScanPhotos();
+
+  return Response.json({ deletedUsers: count, deletedFiles: files.length, unusedScans });
+}
+
+// Box scans the user never saved, from any account
+async function deleteUnusedScanPhotos(): Promise<number> {
+  const scans: { url: string; uploadedAt: Date }[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: scanPhotoPrefix, cursor });
+    scans.push(...page.blobs);
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+
+  const used = await prisma.backlogItem.findMany({
+    where: { photoUrl: { in: scans.map((scan) => scan.url) } },
+    select: { photoUrl: true },
+  });
+  const unused = unusedScanPhotos(
+    scans,
+    used.flatMap((item) => (item.photoUrl ? [item.photoUrl] : [])),
+    new Date(),
+  );
+  if (unused.length > 0) await del(unused);
+  return unused.length;
 }

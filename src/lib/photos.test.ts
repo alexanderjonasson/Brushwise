@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PHOTO_BYTES, blobFiles, checkPhoto, detectPhotoType, photoPathname } from "./photos";
+import { MAX_PHOTO_BYTES, blobFiles, checkPhoto, detectPhotoType, photoPathname, unusedScanPhotos } from "./photos";
 
 // The first bytes of each format, padded with zeros to look like a real file
 const pad = (bytes: number[]) => new Uint8Array([...bytes, ...new Array(16).fill(0)]);
@@ -66,5 +66,28 @@ describe("blobFiles", () => {
   it("keeps Blob addresses and drops files that ship with the app", () => {
     const blob = "https://abc.public.blob.vercel-storage.com/miniatures/1/photo-x.jpg";
     expect(blobFiles([blob, "/demo/belakor.jpg"])).toEqual([blob]);
+  });
+});
+
+describe("unusedScanPhotos", () => {
+  const now = new Date("2026-12-16T03:00:00Z");
+  const scan = (name: string, uploadedAt: string) => ({
+    url: `https://abc.public.blob.vercel-storage.com/miniatures/backlog-u1/${name}`,
+    uploadedAt: new Date(uploadedAt),
+  });
+
+  it("picks scans older than a day that no box uses", () => {
+    const old = scan("photo-a.webp", "2026-12-14T10:00:00Z");
+    expect(unusedScanPhotos([old], [], now)).toEqual([old.url]);
+  });
+
+  it("keeps the photo of a saved box", () => {
+    const saved = scan("photo-b.webp", "2026-12-01T10:00:00Z");
+    expect(unusedScanPhotos([saved], [saved.url], now)).toEqual([]);
+  });
+
+  it("keeps a recent scan the user may still save", () => {
+    const fresh = scan("photo-c.webp", "2026-12-15T22:00:00Z");
+    expect(unusedScanPhotos([fresh], [], now)).toEqual([]);
   });
 });
