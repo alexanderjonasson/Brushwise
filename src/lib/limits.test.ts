@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_AI_LIMIT, isWithinLimit, remainingRequests, startOfUtcDay } from "./limits";
+import { DAILY_AI_LIMIT, clientIp, isWithinLimit, remainingRequests, startOfUtcDay } from "./limits";
 
 describe("startOfUtcDay", () => {
   it("goes back to midnight UTC on the same day", () => {
@@ -32,5 +32,19 @@ describe("isWithinLimit", () => {
   it("uses the daily limit by default", () => {
     expect(isWithinLimit(DAILY_AI_LIMIT)).toBe(true);
     expect(isWithinLimit(DAILY_AI_LIMIT + 1)).toBe(false);
+  });
+});
+
+describe("clientIp", () => {
+  it("reads the client's address", () => {
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7" }))).toBe("203.0.113.7");
+  });
+
+  it("takes the first address when proxies added more", () => {
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }))).toBe("203.0.113.7");
+  });
+
+  it("is null without the header", () => {
+    expect(clientIp(new Headers())).toBeNull();
   });
 });

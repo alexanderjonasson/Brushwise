@@ -91,6 +91,17 @@ model AiRequest {
   @@index([userId, createdAt])
 }
 
+// One row per new account, with the address it came from. Server Actions
+// skip Better Auth's rate limiter, so new accounts are limited with these.
+// Rows older than an hour are deleted when the next account is made.
+model AccountCreation {
+  id        String   @id @default(cuid())
+  ip        String
+  createdAt DateTime @default(now())
+
+  @@index([ip, createdAt])
+}
+
 // ---------------------------------------------------------------------------
 // Paints and recipes
 // ---------------------------------------------------------------------------
