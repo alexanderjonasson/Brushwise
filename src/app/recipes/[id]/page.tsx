@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { PaintSwatch } from "@/components/PaintSwatch";
 import { RecipeSteps } from "@/components/RecipeSteps";
 import { requireUser } from "@/lib/dal";
@@ -123,9 +124,9 @@ async function RecipeContent({ params }: { params: Promise<{ id: string }> }) {
 
       <form action={deleteRecipe} className="mt-10">
         <input type="hidden" name="id" value={recipe.id} />
-        <button type="submit" className={button("danger")}>
+        <ConfirmButton question="Delete this recipe? This can't be undone." className={button("danger")}>
           Delete recipe
-        </button>
+        </ConfirmButton>
       </form>
     </>
   );

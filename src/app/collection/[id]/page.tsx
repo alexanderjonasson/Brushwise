@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { FeedbackView } from "@/components/FeedbackView";
 import { RequestFeedbackButton } from "@/components/RequestFeedbackButton";
 import { StatusSelect } from "@/components/StatusSelect";
@@ -63,9 +64,12 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
           <StatusSelect id={miniature.id} name={miniature.name} status={miniature.status} />
           <form action={deleteMiniature}>
             <input type="hidden" name="id" value={miniature.id} />
-            <button type="submit" aria-label={`Delete ${miniature.name}`} className={button("danger", "md")}>
+            <ConfirmButton
+              question={`Delete ${miniature.name} with all its photos and feedback? This can't be undone.`}
+              aria-label={`Delete ${miniature.name}`}
+              className={button("danger", "md")}>
               Delete
-            </button>
+            </ConfirmButton>
           </form>
         </div>
       </div>
@@ -111,9 +115,11 @@ async function MiniatureContent({ params }: { params: Promise<{ id: string }> })
                   <p className={`text-sm ${mutedText}`}>{dateFormat.format(photo.createdAt)}</p>
                   <form action={deletePhoto}>
                     <input type="hidden" name="id" value={photo.id} />
-                    <button type="submit" className={button("quiet", "sm")}>
+                    <ConfirmButton
+                      question="Delete this photo and its feedback? This can't be undone."
+                      className={button("quiet", "sm")}>
                       Delete photo
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </div>
               </div>

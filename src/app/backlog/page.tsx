@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { BacklogForm } from "@/components/BacklogForm";
 import { remainingAiToday } from "@/lib/ai-usage";
 import { requireUser } from "@/lib/dal";
@@ -84,12 +85,12 @@ async function BacklogContent() {
                   </form>
                   <form action={deleteBacklogItem}>
                     <input type="hidden" name="id" value={item.id} />
-                    <button
-                      type="submit"
+                    <ConfirmButton
+                      question={`Remove ${item.name} from your pile of shame?`}
                       aria-label={`Remove ${item.name}`}
                       className={button("danger", "sm")}>
                       Remove
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </div>
               </div>
