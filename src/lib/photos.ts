@@ -57,3 +57,20 @@ export function blobFiles(urls: string[]): string[] {
 export function photoPathname(miniatureId: string, type: PhotoType): string {
   return `miniatures/${miniatureId}/photo.${extensions[type]}`;
 }
+
+// Box scans are stored before the user decides to save the box (see
+// app/backlog/actions.ts), so scans that were never saved pile up here
+export const scanPhotoPrefix = "miniatures/backlog-";
+
+// Scans older than a day that no box uses. A newer one may still be saved.
+export function unusedScanPhotos(
+  blobs: { url: string; uploadedAt: Date }[],
+  usedUrls: string[],
+  now: Date,
+): string[] {
+  const used = new Set(usedUrls);
+  const cutoff = now.getTime() - 24 * 60 * 60 * 1000;
+  return blobs
+    .filter((blob) => blob.uploadedAt.getTime() < cutoff && !used.has(blob.url))
+    .map((blob) => blob.url);
+}
