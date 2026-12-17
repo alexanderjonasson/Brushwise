@@ -11,9 +11,21 @@ const archivo = Archivo({
   axes: ["wdth"],
 });
 
+// The site's own address: BETTER_AUTH_URL, or the production domain on Vercel
+const siteUrl =
+  process.env.BETTER_AUTH_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ?
+    `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3002");
+
 export const metadata: Metadata = {
-  title: { default: "Brushwise", template: "%s – Brushwise" },
+  // Absolute links for the share image. Without this, Next guesses the
+  // address and the build and the server can disagree.
+  metadataBase: new URL(siteUrl),
+  title: { default: "Brushwise – a painting coach for miniature painters", template: "%s – Brushwise" },
   description: "A painting coach for miniature painters: feedback on your photos, and recipes from the paints you own.",
+  // Large preview when shared; the image itself is app/opengraph-image.tsx
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
