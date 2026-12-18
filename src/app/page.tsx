@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DemoButton } from "@/components/DemoButton";
 import { FeedbackView, ScoreMarks, scoreColor } from "@/components/FeedbackView";
+import { Loupe } from "@/components/Loupe";
 import { RecipeSteps } from "@/components/RecipeSteps";
 import { getSession } from "@/lib/dal";
 import { exampleFeedback } from "@/lib/example-feedback";
@@ -64,17 +65,18 @@ export default function Home() {
       {/* The start page is a critique of a painted model: the photo leads,
           and beside it the coach's sheet with the title, the scores and the
           way in. Pointing at a score lights up its pin on the photo. */}
-      <section className="critique mx-auto grid w-full max-w-6xl 2xl:max-w-7xl gap-x-12 gap-y-10 px-4 pt-8 pb-20 sm:pt-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
-        <figure>
-          <div className="unveil relative overflow-hidden rounded-xl">
+      <section className="critique grid w-full border-b border-line lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        {/* The photo runs to the edge of the window, as large as the screen allows */}
+        <figure className="relative self-start">
+          <Loupe src="/demo/belakor.jpg" className="unveil relative overflow-hidden">
             <Image
               src="/demo/belakor.jpg"
               width={1000}
               height={902}
               alt="A painted Be'lakor miniature with blue-grey skin, red and purple wings and a blue flame sword, on a lava base"
               priority
-              sizes="(min-width: 1024px) 38rem, 100vw"
-              className="w-full"
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className="block w-full"
             />
             {critique.map((area, i) => (
               <span
@@ -90,13 +92,14 @@ export default function Home() {
                 </span>
               </span>
             ))}
-          </div>
-          <figcaption className={`mt-3 text-sm ${mutedText}`}>
+          </Loupe>
+          <figcaption className="absolute bottom-0 left-0 rounded-tr-lg bg-bg/80 px-4 py-2 text-sm text-ink backdrop-blur-sm">
             My Be&apos;lakor, and what the coach said about it.
+            <span className={`hidden pointer-fine:inline ${mutedText}`}> Point at it to look closer.</span>
           </figcaption>
         </figure>
 
-        <div>
+        <div className="self-center px-5 py-10 sm:px-8 lg:px-12 xl:px-16 2xl:max-w-3xl">
           <h1 style={stagger(0)} className="lift text-3xl leading-[1.05] font-extrabold tracking-[-0.02em] text-balance sm:text-4xl">
             Paint better miniatures, one photo at a time
           </h1>
@@ -140,8 +143,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The rest of the sheet: what the coach wrote, cut short after three areas */}
-      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-3xl scroll-mt-8 px-4 pb-24">
+      {/* The rest of the sheet, side by side on wide screens: what the coach
+          wrote, and a recipe to act on it */}
+      <div className="mx-auto grid w-full max-w-[96rem] items-start gap-x-12 gap-y-16 px-5 py-16 sm:px-8 lg:px-12 xl:grid-cols-2 xl:py-20">
+      <section aria-labelledby="feedback-heading" className="scroll-mt-8">
         <h2 id="feedback-heading" className="text-2xl font-extrabold tracking-tight">
           What it wrote
         </h2>
@@ -154,7 +159,7 @@ export default function Home() {
       </section>
 
       {/* The demo's own recipe against the demo's paint rack, in the component the app uses */}
-      <section aria-labelledby="recipe-heading" className="mx-auto w-full max-w-3xl px-4 pb-24">
+      <section aria-labelledby="recipe-heading">
         <h2 id="recipe-heading" className="text-2xl font-extrabold tracking-tight">
           And a recipe from the paints you own
         </h2>
@@ -166,9 +171,10 @@ export default function Home() {
           <RecipeSteps steps={recipePreview} />
         </div>
       </section>
+      </div>
 
       <footer className="border-t border-line">
-        <p className={`mx-auto w-full max-w-6xl 2xl:max-w-7xl px-4 py-6 text-sm ${mutedText}`}>
+        <p className={`mx-auto w-full max-w-[96rem] px-5 py-6 text-sm sm:px-8 lg:px-12 ${mutedText}`}>
           The feedback and the paint scans come from the Claude API; everything else is Next.js and
           PostgreSQL.{" "}
           <a href="https://github.com/alexanderjonasson/Brushwise" className={link}>

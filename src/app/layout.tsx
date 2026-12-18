@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Archivo } from "next/font/google";
+import { Archivo, Bricolage_Grotesque } from "next/font/google";
 import { Header } from "@/components/Header";
 import "./globals.css";
 
@@ -9,6 +9,12 @@ const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   axes: ["wdth"],
+});
+
+// Body text has a little ink-trap character, like a hobby magazine
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
 });
 
 // The site's own address: BETTER_AUTH_URL, or the production domain on Vercel
@@ -32,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} h-full antialiased`}
+      className={`${archivo.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         {/* Lets keyboard users jump past the header straight to the content */}
