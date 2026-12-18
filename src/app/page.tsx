@@ -79,8 +79,8 @@ async function HeroActions() {
   return (
     <>
       <DemoButton primary />
-      <Link href="/sign-up" className={button("secondary", "lg")}>
-        Create an account
+      <Link href="/sign-up" className={`self-center text-sm ${link}`}>
+        or create an account
       </Link>
     </>
   );
@@ -91,27 +91,11 @@ export default function Home() {
 
   return (
     <main className="w-full">
-      <section className="critique mx-auto grid w-full max-w-6xl 2xl:max-w-7xl gap-x-12 gap-y-10 px-4 pt-12 pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <h1 style={stagger(0)} className="lift text-4xl leading-[1.02] font-extrabold tracking-[-0.02em] text-balance sm:text-6xl">
-          Paint better miniatures, one photo at a time
-        </h1>
-        <div className="lg:self-end">
-          <p style={stagger(1)} className={`lift max-w-[44ch] text-lg leading-relaxed ${mutedText}`}>
-            Brushwise keeps track of your collection and gives you honest,
-            practical feedback on every paint job, so you always know what to
-            practise next.
-          </p>
-          <div style={stagger(2)} className="lift mt-8 flex flex-wrap gap-3">
-            <Suspense fallback={<span className="h-12" />}>
-              <HeroActions />
-            </Suspense>
-          </div>
-          <p style={stagger(3)} className={`lift mt-3 text-sm ${mutedText}`}>
-            The demo opens with example miniatures, paints and a recipe.
-          </p>
-        </div>
-
-        <figure className="lg:mt-6">
+      {/* The start page is a critique of a painted model: the photo leads,
+          and beside it the coach's sheet with the title, the scores and the
+          way in. Pointing at a score lights up its pin on the photo. */}
+      <section className="critique mx-auto grid w-full max-w-6xl 2xl:max-w-7xl gap-x-12 gap-y-10 px-4 pt-8 pb-20 sm:pt-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+        <figure>
           <div className="unveil relative overflow-hidden rounded-xl">
             <Image
               src="/demo/belakor.jpg"
@@ -119,7 +103,7 @@ export default function Home() {
               height={902}
               alt="A painted Be'lakor miniature with blue-grey skin, red and purple wings and a blue flame sword, on a lava base"
               priority
-              sizes="(min-width: 1024px) 34rem, 100vw"
+              sizes="(min-width: 1024px) 38rem, 100vw"
               className="w-full"
             />
             {critique.map((area, i) => (
@@ -142,8 +126,17 @@ export default function Home() {
           </figcaption>
         </figure>
 
-        <div className="lg:mt-6 lg:self-center">
-          <p className="flex items-baseline gap-3 border-b border-line pb-4">
+        <div>
+          <h1 style={stagger(0)} className="lift text-3xl leading-[1.05] font-extrabold tracking-[-0.02em] text-balance sm:text-4xl">
+            Paint better miniatures, one photo at a time
+          </h1>
+          <p style={stagger(1)} className={`lift mt-4 max-w-[44ch] leading-relaxed ${mutedText}`}>
+            Photograph a finished model and a coach scores each part of the paint job, says what
+            works, and gives you one thing to try next. Brushwise also keeps your collection, your
+            pile of shame and your paints.
+          </p>
+
+          <p className="mt-8 flex items-baseline gap-3 border-b border-line pb-4">
             <span
               aria-hidden="true"
               style={{ "--score": exampleFeedback.overallScore } as CSSProperties}
@@ -165,27 +158,28 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <a href="#feedback-heading" className={`mt-4 inline-block text-sm ${link}`}>
+          <a href="#feedback-heading" className={`mt-3 inline-block text-sm ${link}`}>
             Read what it wrote
           </a>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Suspense fallback={<span className="h-12" />}>
+              <HeroActions />
+            </Suspense>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-6xl 2xl:max-w-7xl scroll-mt-8 px-4 pb-20">
-        <div className="grid items-start gap-10 md:grid-cols-[1fr_1.6fr]">
-          <div className="md:sticky md:top-8">
-            <h2 id="feedback-heading" className="text-3xl font-extrabold tracking-tight">
-              Feedback a painter can use
-            </h2>
-            <p className={`mt-3 leading-relaxed ${mutedText}`}>
-              Not &ldquo;looks great&rdquo;. Every area gets a score, what
-              works, and one concrete thing to try next time. This is the real
-              answer for the photo above, cut short after three areas.
-            </p>
-          </div>
-          <div className={`reveal ${card}`}>
-            <FeedbackView feedback={feedbackPreview} />
-          </div>
+      {/* The rest of the sheet: what the coach wrote, cut short after three areas */}
+      <section aria-labelledby="feedback-heading" className="mx-auto w-full max-w-3xl scroll-mt-8 px-4 pb-24">
+        <h2 id="feedback-heading" className="text-2xl font-extrabold tracking-tight">
+          What it wrote
+        </h2>
+        <p className={`mt-2 ${mutedText}`}>
+          Not &ldquo;looks great&rdquo;. The real answer for the photo above, cut short after three areas.
+        </p>
+        <div className={`mt-6 ${card}`}>
+          <FeedbackView feedback={feedbackPreview} />
         </div>
       </section>
 
@@ -240,9 +234,10 @@ export default function Home() {
 
       <footer className="border-t border-line">
         <p className={`mx-auto w-full max-w-6xl 2xl:max-w-7xl px-4 py-6 text-sm ${mutedText}`}>
-          Built by Alexander Jonasson with Next.js, PostgreSQL and the Claude API.{" "}
+          The feedback and the paint scans come from the Claude API; everything else is Next.js and
+          PostgreSQL.{" "}
           <a href="https://github.com/alexanderjonasson/Brushwise" className={link}>
-            Source code on GitHub
+            Read the code
           </a>
         </p>
       </footer>

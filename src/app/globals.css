@@ -279,12 +279,6 @@ h2 {
       animation-timeline: --journey;
       animation-range: entry calc(45% + var(--i) * 10%) entry calc(70% + var(--i) * 10%);
     }
-
-    .reveal {
-      animation: lift linear both;
-      animation-timeline: view();
-      animation-range: entry 0px entry 180px;
-    }
   }
 }
 
