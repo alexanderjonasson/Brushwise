@@ -8,13 +8,14 @@
 :root {
   color-scheme: dark;
 
-  --bg: #151618;
-  --surface: #1e2023;
-  --surface-2: #282b2f;
-  --line: #303338;
-  --line-strong: #70767d;
-  --ink: #eceeef;
-  --muted: #a3a8ae;
+  /* Warm workshop black, like a painting desk under a lamp */
+  --bg: #16120f;
+  --surface: #201a16;
+  --surface-2: #2b231e;
+  --line: #382e27;
+  --line-strong: #7b6d61;
+  --ink: #f2ece5;
+  --muted: #b5a99c;
 
   --accent: #f28b3b;
   --accent-hover: #f7a25e;
@@ -49,7 +50,7 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -84,7 +85,9 @@ body::before {
 
 /* Headings are set wide and heavy, like the titles in a painting guide */
 h1,
-h2 {
+h2,
+.logo {
+  font-family: var(--font-archivo), var(--font-sans);
   font-stretch: 115%;
 }
 
@@ -95,10 +98,10 @@ h2 {
 @media (prefers-reduced-motion: no-preference) {
   @keyframes unveil {
     from {
-      clip-path: inset(100% 0 0 0 round 0.5rem);
+      clip-path: inset(100% 0 0 0);
     }
     to {
-      clip-path: inset(0 0 0 0 round 0.5rem);
+      clip-path: inset(0);
     }
   }
 
@@ -271,5 +274,68 @@ h2 {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* The loupe over the start page photo (Loupe.tsx): a round lens that
+   follows the mouse and shows the paint job closer up. Only for a fine
+   pointer; the photo is the same without it. */
+@media (pointer: fine) {
+  .loupe-host {
+    cursor: crosshair;
+  }
+
+  .loupe {
+    position: absolute;
+    top: var(--ly);
+    left: var(--lx);
+    z-index: 5;
+    width: 11rem;
+    height: 11rem;
+    margin: -5.5rem 0 0 -5.5rem;
+    border-radius: 50%;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: calc(var(--lw) * var(--lz)) calc(var(--lh) * var(--lz));
+    background-position:
+      calc(5.5rem - var(--lx) * var(--lz))
+      calc(5.5rem - var(--ly) * var(--lz));
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 18px 40px -12px rgb(0 0 0 / 0.7),
+      /* dims the rest of the photo; the host's overflow clips it */
+      0 0 0 100vmax rgb(0 0 0 / 0.5);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 160ms ease,
+      scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .loupe-host:hover .loupe {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* The three drops in the logo fall in turn when it is pointed at */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes drip {
+    40% {
+      translate: 0 3px;
+    }
+    70% {
+      translate: 0 -1px;
+    }
+  }
+
+  .logo:hover .logo-mark circle {
+    animation: drip 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  }
+  .logo:hover .logo-mark circle:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .logo:hover .logo-mark circle:nth-child(3) {
+    animation-delay: 140ms;
   }
 }

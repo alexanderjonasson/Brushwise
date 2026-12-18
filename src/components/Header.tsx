@@ -8,7 +8,7 @@ import { button, focusRing, mutedText } from "@/lib/ui";
 // Three drops of paint: Macragge Blue, Mephiston Red and Retributor Armour
 function LogoMark() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 30 14" className="h-3.5 w-[30px]">
+    <svg aria-hidden="true" viewBox="0 0 30 14" className="logo-mark h-3.5 w-[30px] overflow-visible">
       <circle cx="7" cy="7" r="6" fill="#0d407f" />
       <circle cx="15" cy="7" r="6" fill="#9a1115" />
       <circle cx="23" cy="7" r="6" fill="#c39e5a" />
@@ -32,37 +32,52 @@ export async function Header() {
           to keep your work.
         </aside>
       )}
+      {/* The logo in the middle, like the masthead of a hobby magazine: the
+          app's sections on the left, the account on the right */}
       <header className="border-b border-line">
-        <div className="mx-auto flex w-full max-w-6xl 2xl:max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
-          <Link href="/" className={`flex items-center gap-2.5 rounded-sm ${focusRing}`}>
-            <LogoMark />
-            <span className="text-xl font-extrabold tracking-tight [font-stretch:115%]">Brushwise</span>
-          </Link>
-
-          {session ?
-            <>
-              {/* On small screens the app links wrap onto their own row */}
-              <nav aria-label="Main" className="order-last -mx-2 flex w-full overflow-x-auto sm:order-none sm:w-auto">
+        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-8 lg:px-12">
+          <div className="min-w-0">
+            {session ?
+              <nav aria-label="Main" className="-mx-2 hidden overflow-x-auto md:flex">
                 <NavLinks />
               </nav>
-              <div className="flex items-center gap-2">
-                <span className={`hidden text-sm md:inline ${mutedText}`}>{session.user.name}</span>
+            : <p className={`hidden text-sm md:block ${mutedText}`}>A painting coach for miniatures</p>}
+          </div>
+
+          <Link href="/" className={`logo flex items-center gap-2.5 rounded-sm ${focusRing}`}>
+            <LogoMark />
+            <span className="text-xl font-extrabold tracking-tight [font-stretch:115%] sm:text-2xl">Brushwise</span>
+          </Link>
+
+          <div className="flex items-center justify-end gap-2">
+            {session ?
+              <>
+                <span className={`hidden text-sm lg:inline ${mutedText}`}>{session.user.name}</span>
                 <form action={signOut}>
                   <button type="submit" className={button("quiet", "sm")}>
                     Sign out
                   </button>
                 </form>
-              </div>
-            </>
-          : <nav aria-label="Main" className="flex items-center gap-2">
-              <Link href="/sign-in" className={button("quiet", "sm")}>
-                Sign in
-              </Link>
-              <Link href="/sign-up" className={button("primary", "sm")}>
-                Create account
-              </Link>
+              </>
+            : <nav aria-label="Account" className="flex items-center gap-2">
+                <Link href="/sign-in" className={button("quiet", "sm")}>
+                  Sign in
+                </Link>
+                <span className="hidden sm:block">
+                  <Link href="/sign-up" className={button("primary", "sm")}>
+                    Create account
+                  </Link>
+                </span>
+              </nav>
+            }
+          </div>
+
+          {/* On small screens the app's sections get their own row */}
+          {session && (
+            <nav aria-label="Sections" className="col-span-3 -mx-2 flex overflow-x-auto md:hidden">
+              <NavLinks />
             </nav>
-          }
+          )}
         </div>
       </header>
     </>
