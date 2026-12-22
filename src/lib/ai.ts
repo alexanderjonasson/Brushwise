@@ -30,6 +30,8 @@ export type AiResult<T> = { status: "ok"; data: T; model: string } | { status: "
 
 type Image = { url: string } | { base64: string; mediaType: PhotoType };
 
+const INCOMPLETE = "The AI's answer was incomplete. Please try again.";
+
 // One structured call to Claude: a system prompt, an optional image and a
 // text prompt in, an answer validated against the Zod schema out.
 async function askClaude<Schema extends z.ZodType>(options: {
@@ -68,7 +70,7 @@ async function askClaude<Schema extends z.ZodType>(options: {
       return { status: "error", error: "The AI couldn't help with this request." };
     }
     if (response.stop_reason === "max_tokens" || !response.parsed_output) {
-      return { status: "error", error: "The AI's answer was incomplete. Please try again." };
+      return { status: "error", error: INCOMPLETE };
     }
     return { status: "ok", data: response.parsed_output, model: response.model };
   } catch (error) {
@@ -78,6 +80,11 @@ async function askClaude<Schema extends z.ZodType>(options: {
     if (error instanceof Anthropic.APIError) {
       console.error(`Claude API error ${error.status}`, error.message);
       return { status: "error", error: "Something went wrong with the AI. Please try again." };
+    }
+    // parse() throws this when the answer isn't valid JSON, e.g. cut off midway
+    if (error instanceof Anthropic.AnthropicError) {
+      console.error("Claude's answer couldn't be read", error.message);
+      return { status: "error", error: INCOMPLETE };
     }
     throw error;
   }
@@ -97,12 +104,17 @@ You look at a photo of a painted miniature and give honest, practical feedback t
 export async function getPaintingFeedback(imageUrl: string): Promise<AiResult<PaintingFeedback>> {
   if (!isLiveAi()) return { status: "ok", data: mockFeedback, model: "mock" };
 
-  return askClaude({
+  const result = await askClaude({
     schema: feedbackSchema,
     system: feedbackPrompt,
     prompt: "Give feedback on the paint job in this photo.",
     image: { url: imageUrl },
   });
+  // The prompt asks for a score of 1 here, which must not be saved as feedback
+  if (result.status === "ok" && !result.data.isPaintedMiniature) {
+    return { status: "error", error: "The AI couldn't see a painted miniature in this photo. Try another photo." };
+  }
+  return result;
 }
 
 // The paint list, shared by the paint scan and the recipes
