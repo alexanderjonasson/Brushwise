@@ -28,7 +28,7 @@ Next.js 16, TypeScript, PostgreSQL with Prisma, Better Auth, the Claude API with
 
 **The AI can't make things up that break the app.** Every call sends a Zod schema as the required answer format, and the same schema checks the answer when it's read back from the database. Recipes and paint scans can only answer with ids from my own paint list, so Claude can't invent a paint that doesn't exist.
 
-**A race on the last AI request.** Each user gets 10 AI requests a day, and the whole app has a cap too. My first version checked "is there one left?" and then saved the request. In a test, 5 requests sent at once with 1 left let 3 through. Now the request is saved first and then everything up to and including it is counted, in a fixed order, so exactly one request gets the last slot ([`src/lib/ai-usage.ts`](src/lib/ai-usage.ts)).
+**A race on the last AI request.** Each user gets 10 AI requests a day, each address 20 across all its accounts, and the whole app has a cap too. My first version checked "is there one left?" and then saved the request. In a test, 5 requests sent at once with 1 left let 3 through. Now the request is saved first and then everything up to and including it is counted, in a fixed order, so exactly one request gets the last slot ([`src/lib/ai-usage.ts`](src/lib/ai-usage.ts)).
 
 **Photos.** Phone photos are often 5–10 MB, more than a Vercel function accepts, so the browser shrinks them to WebP before upload. The server then checks the file's first bytes instead of trusting the file name, and deleting a miniature also deletes its files in Blob.
 
