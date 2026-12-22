@@ -1,5 +1,6 @@
 import "server-only";
-import { isWithinLimit, remainingRequests, startOfUtcDay, type AiKind } from "./limits";
+import { headers } from "next/headers";
+import { clientIp, DAILY_AI_LIMIT_PER_IP, isWithinLimit, remainingRequests, startOfUtcDay, type AiKind } from "./limits";
 import { prisma } from "./prisma";
 
 // A cap for the whole app per day, on top of the per-user limit. Anyone can
@@ -9,11 +10,17 @@ const globalDailyLimit = Number(process.env.AI_GLOBAL_DAILY_LIMIT ?? 50);
 // How many requests are left today, shown on the pages
 export async function remainingAiToday(userId: string): Promise<number> {
   const today = { gte: startOfUtcDay(new Date()) };
-  const [usedByUser, usedByEveryone] = await Promise.all([
+  const ip = clientIp(await headers());
+  const [usedByUser, usedByAddress, usedByEveryone] = await Promise.all([
     prisma.aiRequest.count({ where: { userId, createdAt: today } }),
+    ip ? prisma.aiRequest.count({ where: { ip, createdAt: today } }) : 0,
     prisma.aiRequest.count({ where: { createdAt: today } }),
   ]);
-  return Math.min(remainingRequests(usedByUser), remainingRequests(usedByEveryone, globalDailyLimit));
+  return Math.min(
+    remainingRequests(usedByUser),
+    remainingRequests(usedByAddress, DAILY_AI_LIMIT_PER_IP),
+    remainingRequests(usedByEveryone, globalDailyLimit),
+  );
 }
 
 // Takes one request from today's allowance before the AI is called.
@@ -27,7 +34,13 @@ export async function remainingAiToday(userId: string): Promise<number> {
 //
 // Saved before the call, so a slow or failed call still counts.
 export async function reserveAiRequest(userId: string, kind: AiKind): Promise<boolean> {
-  const request = await prisma.aiRequest.create({ data: { userId, kind } });
+  const ip = clientIp(await headers()); // Null outside Vercel, e.g. local development
+  const request = await prisma.aiRequest.create({ data: { userId, kind, ip } });
+  // Addresses are personal data and only needed for today's count
+  await prisma.aiRequest.updateMany({
+    where: { ip: { not: null }, createdAt: { lt: startOfUtcDay(request.createdAt) } },
+    data: { ip: null },
+  });
 
   const upToThisOne = {
     AND: [
@@ -41,12 +54,17 @@ export async function reserveAiRequest(userId: string, kind: AiKind): Promise<bo
     ],
   };
 
-  const [byUser, byEveryone] = await Promise.all([
+  const [byUser, byAddress, byEveryone] = await Promise.all([
     prisma.aiRequest.count({ where: { userId, ...upToThisOne } }),
+    ip ? prisma.aiRequest.count({ where: { ip, ...upToThisOne } }) : 0,
     prisma.aiRequest.count({ where: upToThisOne }),
   ]);
 
-  if (isWithinLimit(byUser) && isWithinLimit(byEveryone, globalDailyLimit)) {
+  if (
+    isWithinLimit(byUser) &&
+    isWithinLimit(byAddress, DAILY_AI_LIMIT_PER_IP) &&
+    isWithinLimit(byEveryone, globalDailyLimit)
+  ) {
     return true;
   }
 

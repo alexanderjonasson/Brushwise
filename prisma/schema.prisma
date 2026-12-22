@@ -83,12 +83,14 @@ model Feedback {
 model AiRequest {
   id        String   @id @default(cuid())
   kind      String // "feedback", "paint-scan", "recipe" or "box-scan"
+  ip        String? // For the limit per address; removed again the next day
   createdAt DateTime @default(now())
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([ip, createdAt])
 }
 
 // One row per new account, with the address it came from. Server Actions

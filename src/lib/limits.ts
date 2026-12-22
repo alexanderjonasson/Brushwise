@@ -2,6 +2,10 @@
 // up the API bill.
 export const DAILY_AI_LIMIT = 10;
 
+// AI calls per address per day, whatever accounts they come from. Without it one
+// visitor with five accounts could use up the whole app's allowance (50).
+export const DAILY_AI_LIMIT_PER_IP = 20;
+
 export type AiKind = "feedback" | "paint-scan" | "recipe" | "box-scan";
 
 // Counted per calendar day in UTC
