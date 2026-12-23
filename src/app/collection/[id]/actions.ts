@@ -108,27 +108,46 @@ export async function requestFeedback(
     return { status: "error", error: "This photo already has feedback" };
   }
 
-  if (!(await reserveAiRequest(session.user.id, "feedback"))) {
-    return { status: "error", error: LIMIT_REACHED };
-  }
-
-  const result = await getPaintingFeedback(photo.url);
-  if (result.status === "error") {
-    return { status: "error", error: result.error };
-  }
-
-  const feedback = result.data;
-  await prisma.feedback.create({
-    data: {
-      overallScore: feedback.overallScore,
-      summary: feedback.summary,
-      areas: feedback.areas,
-      nextSteps: feedback.nextSteps,
-      model: result.model,
-      photoId: photo.id,
-      userId: session.user.id,
+  // Marks the photo as being looked at, in one step, so only one of two tabs
+  // gets to call the AI. An old mark is from a request that was cut off.
+  const claimed = await prisma.photo.updateMany({
+    where: {
+      id: photo.id,
+      feedback: { is: null },
+      OR: [{ feedbackStartedAt: null }, { feedbackStartedAt: { lt: new Date(Date.now() - 10 * 60_000) } }],
     },
+    data: { feedbackStartedAt: new Date() },
   });
+  if (claimed.count === 0) {
+    return { status: "error", error: "Feedback on this photo is already on its way. Reload the page in a minute." };
+  }
+
+  try {
+    if (!(await reserveAiRequest(session.user.id, "feedback"))) {
+      return { status: "error", error: LIMIT_REACHED };
+    }
+
+    const result = await getPaintingFeedback(photo.url);
+    if (result.status === "error") {
+      return { status: "error", error: result.error };
+    }
+
+    const feedback = result.data;
+    await prisma.feedback.create({
+      data: {
+        overallScore: feedback.overallScore,
+        summary: feedback.summary,
+        areas: feedback.areas,
+        nextSteps: feedback.nextSteps,
+        model: result.model,
+        photoId: photo.id,
+        userId: session.user.id,
+      },
+    });
+  } finally {
+    // updateMany: the photo may have been deleted in the meantime
+    await prisma.photo.updateMany({ where: { id: photo.id }, data: { feedbackStartedAt: null } });
+  }
 
   refresh();
   return null;

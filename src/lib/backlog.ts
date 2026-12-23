@@ -41,12 +41,6 @@ export function parseBacklogItem(values: BacklogValues) {
     : ({ success: false, error: result.error.issues[0].message } as const);
 }
 
-// Starting one model from a box: the box shrinks, and disappears at zero
-export function afterStartingOne(quantity: number): { remaining: number; removeBox: boolean } {
-  const remaining = Math.max(0, quantity - 1);
-  return { remaining, removeBox: remaining === 0 };
-}
-
 export const mockBoxScan: BoxScan = {
   isBox: true,
   name: "Combat Patrol: Tyranids",

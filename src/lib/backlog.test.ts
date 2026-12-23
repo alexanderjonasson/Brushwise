@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterStartingOne, boxScanSchema, mockBoxScan, parseBacklogItem } from "./backlog";
+import { boxScanSchema, mockBoxScan, parseBacklogItem } from "./backlog";
 
 describe("boxScanSchema", () => {
   it("accepts the example answer used without an API key", () => {
@@ -33,15 +33,5 @@ describe("parseBacklogItem", () => {
     expect(parseBacklogItem({ name: "Box", faction: "", quantity: "0" }).success).toBe(false);
     expect(parseBacklogItem({ name: "Box", faction: "", quantity: "2.5" }).success).toBe(false);
     expect(parseBacklogItem({ name: "Box", faction: "", quantity: "lots" }).success).toBe(false);
-  });
-});
-
-describe("afterStartingOne", () => {
-  it("takes one model out of the box", () => {
-    expect(afterStartingOne(5)).toEqual({ remaining: 4, removeBox: false });
-  });
-
-  it("removes the box when the last model is started", () => {
-    expect(afterStartingOne(1)).toEqual({ remaining: 0, removeBox: true });
   });
 });
