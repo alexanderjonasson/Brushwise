@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { demoData, demoEmail } from "@/lib/demo";
 import { ACCOUNTS_PER_IP_PER_HOUR, clientIp } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
+import { clearFailedSignIns, reserveSignInAttempt } from "@/lib/sign-in-limit";
 
 // Typed values go back on error so the form can show them again (never the password)
 export type AuthFormState = { error: string; name?: string; email?: string } | null;
@@ -90,6 +91,10 @@ export async function signIn(
     return { error: parsed.error.issues[0].message, email: raw.email };
   }
 
+  if (!(await reserveSignInAttempt(parsed.data.email))) {
+    return { error: "Too many failed sign-ins. Try again in 15 minutes.", email: raw.email };
+  }
+
   try {
     await auth.api.signInEmail({ body: parsed.data, headers: await headers() });
   } catch (error) {
@@ -101,6 +106,7 @@ export async function signIn(
     throw error;
   }
 
+  await clearFailedSignIns(parsed.data.email);
   redirect("/collection");
 }
 

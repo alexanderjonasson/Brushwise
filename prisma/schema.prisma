@@ -104,6 +104,16 @@ model AccountCreation {
   @@index([ip, createdAt])
 }
 
+// One row per wrong password, to slow down password guessing (see
+// src/lib/sign-in-limit.ts). Rows older than 15 minutes are deleted.
+model SignInFailure {
+  id        String   @id @default(cuid())
+  email     String
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}
+
 // ---------------------------------------------------------------------------
 // Paints and recipes
 // ---------------------------------------------------------------------------
