@@ -23,7 +23,12 @@ export async function resizeImage(file: File): Promise<File> {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, width, height);
+  const context = canvas.getContext("2d");
+  if (!context) return unreadable(file);
+  // JPEG has no transparency: see-through parts would turn black
+  context.fillStyle = "white";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
 
   // JPEG, since Safari can't write WebP
