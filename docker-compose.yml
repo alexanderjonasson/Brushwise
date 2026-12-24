@@ -8,7 +8,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
       # 5434 so it doesn't collide with the booking app (5433) or a local Postgres (5432)
-      - "5434:5432"
+      # Only this computer: without the address, everyone on the network can reach it
+      - "127.0.0.1:5434:5432"
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
