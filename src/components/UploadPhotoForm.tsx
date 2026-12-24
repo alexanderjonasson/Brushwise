@@ -58,7 +58,7 @@ export function UploadPhotoForm({ miniatureId }: { miniatureId: string }) {
           className={`${input} file:mr-3 file:rounded-md file:border-0 file:bg-surface-2 file:px-3 file:py-1 file:text-sm file:font-medium`}
         />
         <span id="photo-hint" className={`mt-1 block text-xs ${mutedText}`}>
-          JPEG, PNG or WebP. Large photos are shrunk before upload.
+          JPEG, PNG or WebP. Large photos are shrunk, and location data is removed.
         </span>
       </label>
 

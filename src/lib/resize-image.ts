@@ -1,6 +1,8 @@
 // Runs in the browser. Phone photos are often 5–10 MB, more than a request may
 // carry and far more than needed to judge a paint job. Shrinking them first
-// makes uploads fast and keeps them under the server's 4 MB limit.
+// makes uploads fast and keeps them under the server's 4 MB limit. The new copy
+// also leaves out what the phone wrote in the file, such as where it was taken,
+// so the original is never sent, not even when it is the smaller one.
 
 const MAX_SIDE = 2000; // pixels on the longest side
 const QUALITY = 0.85;
@@ -10,9 +12,8 @@ export async function resizeImage(file: File): Promise<File> {
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    // The browser can't read it (for example HEIC on some systems).
-    // Send it as it is and let the server explain what's wrong.
-    return file;
+    // The browser can't read it (for example HEIC on some systems)
+    return unreadable(file);
   }
 
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
@@ -22,18 +23,25 @@ export async function resizeImage(file: File): Promise<File> {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, width, height);
+  const context = canvas.getContext("2d");
+  if (!context) return unreadable(file);
+  // JPEG has no transparency: see-through parts would turn black
+  context.fillStyle = "white";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
 
+  // JPEG, since Safari can't write WebP
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/webp", QUALITY),
+    canvas.toBlob(resolve, "image/jpeg", QUALITY),
   );
 
-  // Keep the original if converting failed or didn't make it smaller
-  if (!blob || blob.size >= file.size) {
-    return file;
-  }
+  if (!blob) return unreadable(file);
+  const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+  return new File([blob], name, { type: "image/jpeg" });
+}
 
-  const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
-  return new File([blob], name, { type: "image/webp" });
+// Stands in for the original, so the server answers that it isn't a photo
+function unreadable(file: File) {
+  return new File(["unreadable"], file.name);
 }

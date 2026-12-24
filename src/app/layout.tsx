@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { Archivo, Bricolage_Grotesque } from "next/font/google";
 import { Header } from "@/components/Header";
+import { focusRing } from "@/lib/ui";
 import "./globals.css";
 
 // Archivo has a width axis, so headings can be set wide (see globals.css)
@@ -55,6 +57,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div id="main" className="flex flex-1 flex-col">
           {children}
         </div>
+        <footer className="border-t border-line px-4 py-6 text-center text-sm">
+          <Link href="/privacy" className={`rounded-sm text-muted underline underline-offset-4 hover:text-ink ${focusRing}`}>
+            Your photos and data
+          </Link>
+        </footer>
       </body>
     </html>
   );
