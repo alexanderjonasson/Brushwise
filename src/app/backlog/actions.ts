@@ -4,7 +4,7 @@ import { del, put } from "@vercel/blob";
 import { refresh } from "next/cache";
 import { scanBox } from "@/lib/ai";
 import { LIMIT_REACHED, reserveAiRequest } from "@/lib/ai-usage";
-import { afterStartingOne, parseBacklogItem, type BacklogValues } from "@/lib/backlog";
+import { parseBacklogItem, type BacklogValues } from "@/lib/backlog";
 import { requireUser } from "@/lib/dal";
 import { checkPhoto, photoPathname } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
@@ -114,26 +114,29 @@ export async function startPainting(formData: FormData) {
   });
   if (!item) return;
 
-  const { remaining, removeBox } = afterStartingOne(item.quantity);
+  // All changes or none
+  const boxIsEmpty = await prisma.$transaction(async (tx) => {
+    // The database does the subtraction, on the number it has right now. The
+    // one read above may be old if another tab started a model just before.
+    const taken = await tx.backlogItem.updateMany({
+      where: { id: item.id, quantity: { gt: 0 } },
+      data: { quantity: { decrement: 1 } },
+    });
+    if (taken.count === 0) return false;
 
-  // Both changes or neither
-  await prisma.$transaction([
-    prisma.miniature.create({
+    await tx.miniature.create({
       data: {
         name: item.name,
         faction: item.faction,
         status: "IN_PROGRESS",
         userId: session.user.id,
       },
-    }),
-    removeBox ?
-      prisma.backlogItem.delete({ where: { id: item.id } })
-    : prisma.backlogItem.update({ where: { id: item.id }, data: { quantity: remaining } }),
-  ]);
+    });
+    const removed = await tx.backlogItem.deleteMany({ where: { id: item.id, quantity: 0 } });
+    return removed.count === 1;
+  });
 
-  if (removeBox && item.photoUrl) {
-    await del(item.photoUrl).catch(() => {});
-  }
+  if (boxIsEmpty) await deleteBoxPhoto(item.photoUrl);
   refresh();
 }
 
@@ -147,9 +150,16 @@ export async function deleteBacklogItem(formData: FormData) {
   });
   if (!item) return;
 
-  await prisma.backlogItem.delete({ where: { id: item.id } });
-  if (item.photoUrl) {
-    await del(item.photoUrl).catch(() => {});
-  }
+  // deleteMany: another tab may have removed it already, which is fine
+  await prisma.backlogItem.deleteMany({ where: { id: item.id } });
+  await deleteBoxPhoto(item.photoUrl);
   refresh();
+}
+
+// Call after the box is gone. The same scan can have been saved as two boxes,
+// from two tabs, and then the photo stays until the last one is removed.
+async function deleteBoxPhoto(photoUrl: string | null) {
+  if (!photoUrl) return;
+  if (await prisma.backlogItem.findFirst({ where: { photoUrl }, select: { id: true } })) return;
+  await del(photoUrl).catch(() => {});
 }

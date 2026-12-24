@@ -43,12 +43,14 @@ model Miniature {
 // A photo of a miniature. The file itself lives in Vercel Blob; the database
 // keeps its address. Who owns a photo is decided by its miniature.
 model Photo {
-  id          String   @id @default(cuid())
-  url         String // Public address of the file in Vercel Blob
-  pathname    String // The file's path inside the Blob store
-  contentType String
-  size        Int // In bytes
-  createdAt   DateTime @default(now())
+  id                String    @id @default(cuid())
+  url               String // Public address of the file in Vercel Blob
+  pathname          String // The file's path inside the Blob store
+  contentType       String
+  size              Int // In bytes
+  createdAt         DateTime  @default(now())
+  // Set while the AI looks at the photo, so two tabs can't ask at the same time
+  feedbackStartedAt DateTime?
 
   miniatureId String
   miniature   Miniature @relation(fields: [miniatureId], references: [id], onDelete: Cascade)

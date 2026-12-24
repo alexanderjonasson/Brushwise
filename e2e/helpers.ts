@@ -15,6 +15,25 @@ export async function resetDatabase() {
   }
 }
 
+export async function queryDatabase(sql: string, values: unknown[] = []) {
+  const client = new Client({ connectionString: testDatabaseUrl });
+  await client.connect();
+  try {
+    return (await client.query(sql, values)).rows;
+  } finally {
+    await client.end();
+  }
+}
+
+// A photo without feedback. Uploading needs Vercel Blob, which the tests don't have.
+export async function addPhoto(miniatureName: string) {
+  await queryDatabase(
+    `INSERT INTO "Photo" (id, url, pathname, "contentType", size, "miniatureId")
+     SELECT 'test-photo', '/demo/belakor.jpg', 'demo/belakor.jpg', 'image/jpeg', 1, id FROM "Miniature" WHERE name = $1`,
+    [miniatureName],
+  );
+}
+
 // AI requests made today from this address, by some other account
 export async function addAiRequests(ip: string, count: number) {
   const client = new Client({ connectionString: testDatabaseUrl });

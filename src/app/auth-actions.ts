@@ -32,19 +32,20 @@ const TOO_MANY_ACCOUNTS = "Too many new accounts from your network. Try again in
 
 // Server Actions call auth.api directly, which skips Better Auth's rate
 // limiter, so new accounts from one address are counted here.
-// shortcut: count-then-insert, so two requests at once can both pass the last
-// place; upgrade to the reserve-then-count pattern in ai-usage.ts if abused.
+// The attempt is saved before counting: the other way around, requests sent at
+// the same moment could all pass the last place.
 async function allowNewAccount(): Promise<boolean> {
   const ip = clientIp(await headers());
   if (!ip) return true; // No address outside Vercel, e.g. local development
 
   const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
   await prisma.accountCreation.deleteMany({ where: { createdAt: { lt: hourAgo } } });
-  if ((await prisma.accountCreation.count({ where: { ip } })) >= ACCOUNTS_PER_IP_PER_HOUR) {
-    return false;
-  }
-  await prisma.accountCreation.create({ data: { ip } });
-  return true;
+  const attempt = await prisma.accountCreation.create({ data: { ip } });
+  if ((await prisma.accountCreation.count({ where: { ip } })) <= ACCOUNTS_PER_IP_PER_HOUR) return true;
+
+  // A refused attempt doesn't count, or trying again would extend the wait
+  await prisma.accountCreation.deleteMany({ where: { id: attempt.id } });
+  return false;
 }
 
 export async function signUp(
