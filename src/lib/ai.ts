@@ -66,6 +66,20 @@ async function askClaude<Schema extends z.ZodType>(options: {
       messages: [{ role: "user", content: [...imageBlock, { type: "text", text: options.prompt }] }],
     });
 
+    // What each call used, to follow the cost in the server log. Nothing the
+    // user wrote or uploaded is logged.
+    const { input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens } = response.usage;
+    console.info(
+      "Claude tokens",
+      JSON.stringify({
+        model: response.model,
+        input: input_tokens,
+        output: output_tokens,
+        cacheWrite: cache_creation_input_tokens,
+        cacheRead: cache_read_input_tokens,
+      }),
+    );
+
     if (response.stop_reason === "refusal") {
       return { status: "error", error: "The AI couldn't help with this request." };
     }
