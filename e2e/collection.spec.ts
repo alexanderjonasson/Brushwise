@@ -20,6 +20,34 @@ test("add a miniature and mark it as done", async ({ page }) => {
   await expect(page.getByRole("combobox", { name: "Status for Hive Tyrant" })).toHaveValue("DONE");
 });
 
+test("change the status from the keyboard", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("combobox", { name: "Name" }).fill("Hive Tyrant");
+  await page.getByRole("button", { name: "Add miniature" }).click();
+  await page.getByRole("link", { name: /Hive Tyrant/ }).first().click();
+
+  // Stepping past "In progress" must not save it on the way
+  let saves = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST") saves++;
+  });
+  const status = page.getByRole("combobox", { name: "Status for Hive Tyrant" });
+  await status.focus();
+  await status.press("ArrowDown");
+  await status.press("ArrowDown");
+  expect(saves).toBe(0);
+
+  const saved = page.waitForResponse((response) => response.request().method() === "POST");
+  await status.press("Enter");
+  await (await saved).finished();
+  await expect(status).toBeFocused();
+  await expect(status).toHaveValue("DONE");
+  expect(saves).toBe(1);
+
+  await page.reload();
+  await expect(status).toHaveValue("DONE");
+});
+
 test("nobody can open someone else's miniature", async ({ page, browser }) => {
   await signUp(page, "Owner");
   await page.getByRole("combobox", { name: "Name" }).fill("Secret Project");
